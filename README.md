@@ -1,73 +1,35 @@
-# React + TypeScript + Vite
+# ◈ Portafolio 3D — Alexander López
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portafolio personal interactivo con animaciones, scroll suave y una galería de proyectos full-stack, 3D y ciberseguridad.
 
-Currently, two official plugins are available:
+🔗 **Demo en vivo:** [https://portafolio-3d-alexander.vercel.app/](https://portafolio-3d-alexander.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## React Compiler
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion + GSAP
+- Lenis (scroll suave)
+- Lucide React / React Icons
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install     # Instalar dependencias
+npm run dev     # Servidor de desarrollo
+npm run build   # Build de producción
+npm run preview # Previsualizar el build
+npm run lint    # Linter
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Proyectos destacados
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Nova AI** — [nova-ai-xxk6.onrender.com](https://nova-ai-xxk6.onrender.com/)
+- **TuFarmacia** — [sistema-de-farmacia.vercel.app](https://sistema-de-farmacia.vercel.app/)
+- **SecScanner** — [secscanner0-1.vercel.app](https://secscanner0-1.vercel.app/)
+- **SuperN** — [supern01.vercel.app](https://supern01.vercel.app/)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Autor
+
+**Alexander López** · [@nuveneqra007-rgb](https://github.com/nuveneqra007-rgb)
