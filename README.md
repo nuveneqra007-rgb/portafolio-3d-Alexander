@@ -26,7 +26,7 @@ npm run lint    # Linter
 ## Proyectos destacados
 
 - **Nova AI** — [nova-ai-xxk6.onrender.com](https://nova-ai-xxk6.onrender.com/)
-- **TuFarmacia** — [sistema-de-farmacia.vercel.app](https://sistema-de-farmacia.vercel.app/)
+- **TuFarmacia** — [tufarmacia-01.vercel.app](https://tufarmacia-01.vercel.app/)
 - **SecScanner** — [secscanner0-1.vercel.app](https://secscanner0-1.vercel.app/)
 - **SuperN** — [supern01.vercel.app](https://supern01.vercel.app/)
 

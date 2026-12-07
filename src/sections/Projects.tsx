@@ -24,11 +24,11 @@ const projects: Project[] = [
   {
     title: 'TuFarmacia',
     category: 'E-Commerce / Salud',
-    description: 'Sistema integral de farmacia en línea con catálogo de medicamentos, control de lote, validación clínica Rx y carrito.',
+    description: 'Sistema integral de farmacia clínica (Tienda Paciente B2C + Consola ERP/POS), catálogo con fotos reales, control de lote FEFO y validación Rx.',
     image: '/assets/projects/tufarmacia.png',
-    tech: ['JavaScript', 'PLpgSQL', 'Python', 'CSS3', 'HTML5'],
-    liveUrl: 'https://sistema-de-farmacia.vercel.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb/backend',
+    tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase'],
+    liveUrl: 'https://tufarmacia-01.vercel.app/',
+    githubUrl: 'https://github.com/nuveneqra007-rgb/tufarmacia',
   },
   {
     title: 'SecScanner',
