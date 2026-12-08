@@ -90,7 +90,7 @@ const projects: Project[] = [
     description: 'Concesionario de autos premium con estética minimalista optimizada para rendimiento.',
     image: '/assets/projects/apex-motors.png',
     tech: ['HTML5', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://apex-motors-lyart.vercel.app/',
+    liveUrl: 'https://apexmotors-01.vercel.app/',
     githubUrl: '#',
   },
   {
