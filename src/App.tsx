@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Hero from './sections/Hero';
 import Navigation from './components/Navigation';
 import GrainOverlay from './components/GrainOverlay';
+import Preloader from './components/Preloader';
 
 // Lazy load below-fold sections for faster initial paint
 const About = lazy(() => import('./sections/About'));
@@ -48,6 +49,9 @@ function App() {
 
   return (
     <>
+      {/* Aesthetic Preloader */}
+      <Preloader />
+
       {/* Grain overlay */}
       <GrainOverlay />
 

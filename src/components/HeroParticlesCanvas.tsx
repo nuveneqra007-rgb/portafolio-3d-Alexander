@@ -37,7 +37,7 @@ export default function HeroParticlesCanvas() {
     const updateSize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -129,7 +129,9 @@ export default function HeroParticlesCanvas() {
       });
     }
 
+    let isVisible = true;
     const render = () => {
+      if (!isVisible) return;
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -152,6 +154,18 @@ export default function HeroParticlesCanvas() {
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry?.isIntersecting ?? true;
+        particles.forEach((p) => {
+          if (isVisible) p.timeline?.resume();
+          else p.timeline?.pause();
+        });
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
     if (prefersReducedMotion) {
       render();
     } else {
@@ -173,6 +187,7 @@ export default function HeroParticlesCanvas() {
 
     return () => {
       isUnmounted = true;
+      observer.disconnect();
       clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       gsap.ticker.remove(render);

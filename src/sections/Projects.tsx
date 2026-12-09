@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
-import { ExternalLink, Github, MoveHorizontal } from 'lucide-react';
-import { TechBadge } from '../components/TechIcons';
+import { ChevronLeft, ChevronRight, ExternalLink, Github, X } from 'lucide-react';
 
 interface Project {
   title: string;
@@ -17,567 +9,575 @@ interface Project {
   tech: string[];
   liveUrl: string;
   githubUrl: string;
-  isNew?: boolean;
 }
 
-const projects: Project[] = [
+const PROJECTS: Project[] = [
   {
     title: 'TuFarmacia',
-    category: 'E-Commerce / Salud',
-    description: 'Sistema integral de farmacia clínica (Tienda Paciente B2C + Consola ERP/POS), catálogo con fotos reales, control de lote FEFO y validación Rx.',
+    category: 'E-Commerce B2C + ERP/POS',
+    description:
+      'Monorepo Full-Stack que integra tienda farmacéutica y consola ERP/POS con control de inventario por lotes FEFO, facturación PDF y API REST de 30 endpoints sobre 21 tablas en Supabase/PostgreSQL endurecida con RLS, JWT y CSP/HSTS.',
     image: '/assets/projects/tufarmacia.png',
-    tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase'],
+    tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase RLS'],
     liveUrl: 'https://tufarmacia-01.vercel.app/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/tufarmacia',
   },
   {
     title: 'SecScanner',
-    category: 'Threat Intelligence',
-    description: 'Plataforma de Threat Intelligence y análisis forense en tiempo real para URLs, IPs, hashes y APKs.',
+    category: 'Threat Intelligence · AppSec',
+    description:
+      'Plataforma de análisis y detección de anomalías maliciosas para URLs, IPs, hashes y APKs con reportes Bento Forense, guía de mitigación y fondo WebGL1 Halftone.',
     image: '/assets/projects/secscanner.png',
-    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Upstash Redis'],
+    tech: ['Next.js 16', 'TypeScript', 'Tailwind CSS', 'WebGL1'],
     liveUrl: 'https://secscanner.dpdns.org/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/secscanner0.1',
   },
   {
-    title: 'superN',
-    category: '2D Platform Fighter',
-    description: 'Juego de combate y plataformas 2D con física a 60Hz, 13 armas y bots con IA táctica.',
+    title: 'Apex Motors',
+    category: 'Dealer SaaS · Storefront Estático',
+    description:
+      'Plataforma comercial estática para concesionarios: Hero con Doble Órbita Contra-Rotatoria, fondo WebGL1 Silk Milk, filtros instantáneos, galerías multi-ángulo y calculadora financiera RD$/US$.',
+    image: '/assets/projects/apex-motors.png',
+    tech: ['HTML5', 'CSS3', 'ES Modules', 'WebGL1 GLSL'],
+    liveUrl: 'https://apexmotors-01.vercel.app/',
+    githubUrl: 'https://github.com/nuveneqra007-rgb/apex-motors',
+  },
+  {
+    title: 'Nova AI',
+    category: 'Plataforma Multi-LLM + RAG',
+    description:
+      'Asistente de inteligencia artificial con enrutamiento multi-proveedor (Gemini, Groq y OpenRouter), failover automático, memoria RAG y respuestas en streaming.',
+    image: '/assets/projects/nova-ai.png',
+    tech: ['TypeScript', 'Node.js', 'PostgreSQL', 'Streaming AI'],
+    liveUrl: 'https://nova-ai-xxk6.onrender.com/',
+    githubUrl: 'https://github.com/nuveneqra007-rgb/Nova.ai',
+  },
+  {
+    title: 'SuperN',
+    category: 'Juego 2D · PC y Móvil',
+    description:
+      'Juego de combate y plataformas 2D con física a 60Hz, 13 armas, bots con IA táctica y controles adaptados para PC y teléfono.',
     image: '/assets/projects/supern.png',
     tech: ['TypeScript', 'React', 'Canvas', 'Game Engine'],
     liveUrl: 'https://supern01.vercel.app/',
     githubUrl: 'https://github.com/nuveneqra007-rgb',
   },
   {
-    title: 'NOVA AI',
-    category: 'Asistente IA',
-    description: 'Asistente IA con enrutamiento multi-proveedor (Gemini, Groq, OpenRouter), failover automático y telemetría en vivo.',
-    image: '/assets/projects/nova-ai.png',
-    tech: ['JavaScript', 'CSS', 'TypeScript', 'HTML', 'PostgreSQL'],
-    liveUrl: 'https://nova-ai-xxk6.onrender.com/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb/Nova.ai',
-  },
-  {
-    title: 'COKELAB',
-    category: 'Landing Page',
-    description: 'Landing promocional dinámica con animaciones fluidas y diseño de producto de alto impacto.',
+    title: 'CokeLab',
+    category: 'Landing Comercial Interactiva',
+    description:
+      'Landing promocional dinámica con animaciones fluidas y diseño de producto de alto impacto.',
     image: '/assets/projects/cokelab.png',
     tech: ['React', 'CSS3', 'JavaScript'],
     liveUrl: 'https://cokelab.vercel.app/',
-    githubUrl: '#',
+    githubUrl: 'https://github.com/nuveneqra007-rgb',
   },
   {
-    title: 'AIM TRAINER',
-    category: 'Juego Web',
-    description: 'Aplicación competitiva para entrenar puntería, precisión y velocidad de reacción.',
-    image: '/aim-trainer.png',
-    tech: ['React', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://aim-trainerrr.vercel.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'SISTEMA SOLAR 3D',
-    category: 'Experiencia 3D',
-    description: 'Simulación interactiva del sistema solar renderizada en tiempo real con Three.js.',
-    image: '/sistema-solar.png',
-    tech: ['Three.js', 'React', 'JavaScript'],
-    liveUrl: 'https://sistema-solar-3d-three.vercel.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'APEX MOTORS',
-    category: 'Landing Page',
-    description: 'Concesionario de autos premium con estética minimalista optimizada para rendimiento.',
-    image: '/assets/projects/apex-motors.png',
-    tech: ['HTML5', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://apexmotors-01.vercel.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'PLAYA PARAÍSO',
-    category: 'Turismo',
-    description: 'Plataforma web promocional para destino turístico exclusivo con diseño inmersivo.',
-    image: '/assets/projects/playa-paraiso.png',
-    tech: ['HTML5', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://playa-paraiizo.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'ECO MOTORS',
-    category: 'Landing Page',
-    description: 'Sitio web enfocado en movilidad sustentable y vehículos eléctricos de nueva generación.',
+    title: 'Eco Motors',
+    category: 'Movilidad Eléctrica',
+    description:
+      'Sitio web enfocado en movilidad sustentable y vehículos eléctricos de nueva generación.',
     image: '/assets/projects/eco-motors.png',
     tech: ['HTML5', 'CSS3', 'JavaScript'],
     liveUrl: 'https://eco-motors.vercel.app/',
-    githubUrl: '#',
+    githubUrl: 'https://github.com/nuveneqra007-rgb/eco-motors',
   },
   {
-    title: 'ELECTRO MAXX',
-    category: 'E-Commerce',
-    description: 'Tienda en línea de productos electrónicos con catálogo moderno e interfaz ágil.',
+    title: 'Playa Paraíso',
+    category: 'Turismo & Hospitalidad',
+    description:
+      'Plataforma web promocional para destino turístico exclusivo con diseño inmersivo.',
+    image: '/assets/projects/playa-paraiso.png',
+    tech: ['HTML5', 'CSS3', 'JavaScript'],
+    liveUrl: 'https://playa-paraiizo.netlify.app/',
+    githubUrl: 'https://github.com/nuveneqra007-rgb',
+  },
+  {
+    title: 'Electro Maxx',
+    category: 'E-Commerce Tecnología',
+    description:
+      'Tienda en línea de productos electrónicos con catálogo moderno e interfaz ágil.',
     image: '/assets/projects/electro-maxx.png',
     tech: ['React', 'CSS3'],
     liveUrl: 'https://electro-maxx.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'CALCULADORA DIGITAL',
-    category: 'Web App',
-    description: 'Calculadora funcional con diseño estilizado, controles claros y respuesta inmediata.',
-    image: '/calculadora.png',
-    tech: ['React', 'JavaScript'],
-    liveUrl: 'https://calculadoradigital99.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'RELOJ DIGITAL',
-    category: 'Web App',
-    description: 'Reloj dinámico en tiempo real construido con React y estética minimalista oscura.',
-    image: '/reloj.png',
-    tech: ['React', 'JavaScript'],
-    liveUrl: 'https://reloj-digitalreact.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'CAMBIADOR DE COLOR',
-    category: 'Herramienta',
-    description: 'Utilidad interactiva para explorar paletas cromáticas y transiciones de fondo.',
-    image: '/color.png',
-    tech: ['React', 'JavaScript'],
-    liveUrl: 'https://cambiadordecolooor.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'CONTADOR DIGITAL',
-    category: 'Web App',
-    description: 'Aplicación de contador minimalista con controles precisos e interfaz reactiva.',
-    image: '/contador.png',
-    tech: ['React', 'JavaScript'],
-    liveUrl: 'https://contadordigitaal.netlify.app/',
-    githubUrl: '#',
-  },
-  {
-    title: 'TO-DO LIST',
-    category: 'Productividad',
-    description: 'Gestor de tareas interactivo para organizar pendientes diarios de forma eficiente.',
-    image: '/todo.png',
-    tech: ['React', 'JavaScript'],
-    liveUrl: 'https://to-do-listdigitaaal.netlify.app/',
-    githubUrl: '#',
+    githubUrl: 'https://github.com/nuveneqra007-rgb',
   },
 ];
 
-// Duplicated array for seamless infinite loop
-const LOOP_PROJECTS = [...projects, ...projects];
-
-interface GalleryCardProps {
-  project: Project;
-  index: number;
-  x: MotionValue<number>;
-  cardWidth: number;
-  cardGap: number;
-  viewportWidth: number;
-  reducedMotion: boolean;
-  isDraggingRef: React.MutableRefObject<boolean>;
-}
-
-function GlideCard({
-  project,
-  index,
-  x,
-  cardWidth,
-  cardGap,
-  viewportWidth,
-  reducedMotion,
-  isDraggingRef,
-}: GalleryCardProps) {
-  const metricsRef = useRef({
-    cardCenterInTrack: index * (cardWidth + cardGap) + cardWidth / 2,
-    halfViewport: Math.max(viewportWidth / 2, 320),
-    reducedMotion,
-  });
-
-  useEffect(() => {
-    metricsRef.current = {
-      cardCenterInTrack: index * (cardWidth + cardGap) + cardWidth / 2,
-      halfViewport: Math.max(viewportWidth / 2, 320),
-      reducedMotion,
-    };
-  }, [index, cardWidth, cardGap, viewportWidth, reducedMotion]);
-
-  const rotateY = useTransform(x, (latestX) => {
-    const { cardCenterInTrack, halfViewport, reducedMotion: rm } = metricsRef.current;
-    if (rm) return 0;
-    const screenCenterOffset = latestX + cardCenterInTrack - halfViewport;
-    const normalized = Math.max(-1.3, Math.min(1.3, screenCenterOffset / halfViewport));
-    return -normalized * 20;
-  });
-
-  const opacity = useTransform(x, (latestX) => {
-    const { cardCenterInTrack, halfViewport, reducedMotion: rm } = metricsRef.current;
-    if (rm) return 1;
-    const screenCenterOffset = latestX + cardCenterInTrack - halfViewport;
-    const dist = Math.min(1.25, Math.abs(screenCenterOffset / halfViewport));
-    return Math.max(0.32, 1 - Math.pow(dist, 1.5) * 0.58);
-  });
-
-  const scale = useTransform(x, (latestX) => {
-    const { cardCenterInTrack, halfViewport, reducedMotion: rm } = metricsRef.current;
-    if (rm) return 1;
-    const screenCenterOffset = latestX + cardCenterInTrack - halfViewport;
-    const dist = Math.min(1.2, Math.abs(screenCenterOffset / halfViewport));
-    return Math.max(0.88, 1 - dist * 0.1);
-  });
-
-  const handleLinkClick = (e: React.MouseEvent) => {
-    if (isDraggingRef.current) {
-      e.preventDefault();
-    }
-  };
-
-  return (
-    <motion.article
-      style={{
-        width: cardWidth,
-        rotateY,
-        opacity,
-        scale,
-        transformStyle: 'preserve-3d',
-      }}
-      className="group relative flex-shrink-0 flex flex-col rounded-2xl overflow-hidden border transition-colors duration-300 backdrop-blur-xl select-none"
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-    >
-      {/* Glassmorphism surface */}
-      <div
-        className="flex flex-col h-full rounded-2xl border transition-colors duration-300 group-hover:border-[#B0E0E6]/40"
-        style={{
-          backgroundColor: project.isNew ? 'rgba(10, 22, 30, 0.72)' : 'rgba(11, 15, 19, 0.72)',
-          borderColor: project.isNew ? 'rgba(64, 204, 255, 0.35)' : 'rgba(176, 224, 230, 0.14)',
-          boxShadow: project.isNew
-            ? '0 20px 45px -15px rgba(64, 204, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-            : '0 20px 45px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-        }}
-      >
-        {/* New Launch Badge */}
-        {project.isNew && (
-          <div
-            className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-black/85 backdrop-blur-md"
-            style={{ borderColor: 'rgba(64, 204, 255, 0.55)' }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#40ccff] animate-ping" />
-            <span className="font-mono text-[9px] font-bold tracking-wider uppercase text-[#40ccff]">
-              Nuevo
-            </span>
-          </div>
-        )}
-
-        {/* Top Image / Mockup */}
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={handleLinkClick}
-          draggable={false}
-          className="relative aspect-video overflow-hidden border-b border-white/10 block"
-          aria-label={`Abrir ${project.title}`}
-        >
-          <img
-            src={project.image}
-            alt={`Vista previa de ${project.title}`}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f13]/85 via-transparent to-transparent" />
-          <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#B0E0E6]/40 bg-black/75 backdrop-blur-md text-[10px] font-mono uppercase tracking-wider text-[#B0E0E6]">
-            <span>{project.category.includes('Fighter') || project.category.includes('Juego') ? 'Jugar' : 'Visitar'}</span>
-            <ExternalLink size={11} />
-          </div>
-        </a>
-
-        {/* Minimalist Body */}
-        <div className="p-5 flex flex-col flex-1">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span
-              className="font-mono text-[10px] uppercase tracking-[0.2em]"
-              style={{ color: project.isNew ? '#40ccff' : 'rgba(176, 224, 230, 0.72)' }}
-            >
-              {project.category}
-            </span>
-
-            <div className="flex items-center gap-2.5">
-              {project.githubUrl && project.githubUrl !== '#' && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleLinkClick}
-                  draggable={false}
-                  aria-label={`Repositorio GitHub de ${project.title}`}
-                  className="text-white/50 hover:text-[#B0E0E6] transition-colors"
-                        >
-                  <Github size={13} />
-                </a>
-              )}
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleLinkClick}
-                draggable={false}
-                aria-label={`Demo en vivo de ${project.title}`}
-                className="text-[#B0E0E6]/70 hover:text-[#B0E0E6] transition-colors"
-                    >
-                <ExternalLink size={13} />
-              </a>
-            </div>
-          </div>
-
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleLinkClick}
-            draggable={false}
-            className="inline-block mb-2"
-            >
-            <h3 className="font-display text-lg sm:text-xl font-bold text-white transition-colors duration-200 group-hover:text-[#B0E0E6]">
-              {project.title}
-            </h3>
-          </a>
-
-          <p className="font-body text-xs sm:text-[13px] leading-relaxed text-white/60 line-clamp-2 mb-4 flex-1">
-            {project.description}
-          </p>
-
-          {/* Compact Tech Stack Pills */}
-          <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10 mt-auto">
-            {project.tech.slice(0, 5).map((tech) => (
-              <TechBadge key={tech} name={tech} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
 export default function Projects() {
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const isDraggingRef = useRef(false);
-  const isHoveredRef = useRef(false);
-  const currentSpeedRef = useRef(62); // px/sec
+  const worldRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const [isMobile, setIsMobile] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches
-  );
-  const [reducedMotion, setReducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  const [viewportWidth, setViewportWidth] = useState(
-    () => (typeof window !== 'undefined' ? window.innerWidth : 1280)
-  );
+  const [viewMode, setViewMode] = useState<'spiral' | 'list'>('spiral');
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const x = useMotionValue(0);
+  // List-view cursor preview state
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [listHoverImg, setListHoverImg] = useState<string | null>(null);
+
+  // Physics refs (zero React re-renders per frame!)
+  const targetProgRef = useRef(0);
+  const currentProgRef = useRef(0);
+  const activeIdxRef = useRef(0);
+  const hoveredIdxRef = useRef<number | null>(null);
+  const selectedOpenRef = useRef(false);
+  const mouseRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0 });
+  const touchXRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const mobileMq = window.matchMedia('(max-width: 1023px), (pointer: coarse)');
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    hoveredIdxRef.current = hoveredIdx;
+  }, [hoveredIdx]);
 
-    const updateMobile = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    const updateMotion = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    const updateWidth = () => setViewportWidth(stageRef.current?.clientWidth || window.innerWidth);
+  useEffect(() => {
+    selectedOpenRef.current = Boolean(selectedProject);
+  }, [selectedProject]);
 
-    updateWidth();
-    mobileMq.addEventListener('change', updateMobile);
-    motionMq.addEventListener('change', updateMotion);
-    window.addEventListener('resize', updateWidth, { passive: true });
+  // Close modal on Escape
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedProject]);
+
+  // Pure CSS 3D Spiral Loop (pauses automatically when section is off-screen!)
+  useEffect(() => {
+    if (viewMode !== 'spiral') return;
+    const section = sectionRef.current;
+    const world = worldRef.current;
+    if (!section || !world) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isVisible = false;
+    let rafId = 0;
+
+    const renderFrame = () => {
+      rafId = 0;
+      if (!isVisible) return;
+
+      if (!prefersReducedMotion && hoveredIdxRef.current === null && !selectedOpenRef.current) {
+        targetProgRef.current += 0.0014;
+      }
+
+      currentProgRef.current += (targetProgRef.current - currentProgRef.current) * 0.085;
+      const m = mouseRef.current;
+      m.cx += (m.tx - m.cx) * 0.06;
+      m.cy += (m.ty - m.cy) * 0.06;
+
+      const vel = Math.abs(targetProgRef.current - currentProgRef.current);
+      const isCompact = window.innerWidth < 768;
+      const N = PROJECTS.length;
+      const R = isCompact ? 320 : 555;
+      const pitchY = isCompact ? 128 : 172;
+      const stepAngle = isCompact ? 0.85 : 0.81;
+
+      const tiltZ = (isCompact ? -14 : -24) + m.cx * 2.0;
+      const tiltX = 8 - m.cy * 3.0;
+      world.style.transform = `rotateZ(${tiltZ.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+
+      for (let i = 0; i < N; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        let d = (((i - currentProgRef.current) % N) + N) % N;
+        if (d > N / 2) d -= N;
+
+        if (Math.abs(d) < closestDist) {
+          closestDist = Math.abs(d);
+          closestIdx = i;
+        }
+
+        const theta = d * stepAngle;
+        const x = Math.sin(theta) * R;
+        const z = Math.cos(theta) * R - R;
+        const y = d * pitchY;
+        const rotY = (theta * 180) / Math.PI;
+        const front = Math.max(0, (Math.cos(theta) + 1) / 2);
+        const scale = 0.62 + front * 0.42;
+        const opacity = Math.max(0, 1 - Math.abs(d) * 0.24) * (0.28 + front * 0.72);
+        const bright = 0.42 + front * 0.58;
+        const blur = Math.max(0, (1 - front) * 2.4 + Math.min(3.0, vel * 9 * (1 - front * 0.6)));
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) translate(-50%, -50%) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(Math.round(front * 100));
+        el.style.filter = `brightness(${bright.toFixed(2)})${blur > 0.25 ? ` blur(${blur.toFixed(1)}px)` : ''}`;
+        el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+      }
+
+      if (closestIdx !== activeIdxRef.current) {
+        activeIdxRef.current = closestIdx;
+        setActiveIdx(closestIdx);
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry?.isIntersecting ?? false;
+        if (isVisible && rafId === 0) {
+          rafId = requestAnimationFrame(renderFrame);
+        } else if (!isVisible && rafId !== 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(section);
 
     return () => {
-      mobileMq.removeEventListener('change', updateMobile);
-      motionMq.removeEventListener('change', updateMotion);
-      window.removeEventListener('resize', updateWidth);
+      observer.disconnect();
+      if (rafId !== 0) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [viewMode]);
 
-  const cardWidth = viewportWidth < 640 ? 290 : 350;
-  const cardGap = viewportWidth < 640 ? 20 : 28;
-  const singleSetWidth = projects.length * (cardWidth + cardGap);
+  const stepSpiral = (dir: number) => {
+    targetProgRef.current = Math.round(targetProgRef.current) + dir;
+  };
 
-  // Desktop continuous infinite glide (smoothly pauses on hover; disabled on mobile)
-  useAnimationFrame((_, delta) => {
-    if (isMobile || reducedMotion || singleSetWidth <= 0) return;
-
-    const targetSpeed = isHoveredRef.current ? 0 : 62;
-    const lerpFactor = Math.min(1, (delta / 1000) * 5.5);
-    currentSpeedRef.current += (targetSpeed - currentSpeedRef.current) * lerpFactor;
-
-    if (currentSpeedRef.current < 0.2) return;
-
-    let nextX = x.get() - (currentSpeedRef.current * delta) / 1000;
-    if (nextX <= -singleSetWidth) {
-      nextX += singleSetWidth;
-    } else if (nextX > 0) {
-      nextX -= singleSetWidth;
+  const handleCardClick = (index: number) => {
+    if (index === activeIdxRef.current) {
+      setSelectedProject(PROJECTS[index]);
+      return;
     }
-    x.set(nextX);
-  });
+    const N = PROJECTS.length;
+    let diff = (((index - Math.round(targetProgRef.current)) % N) + N) % N;
+    if (diff > N / 2) diff -= N;
+    targetProgRef.current = Math.round(targetProgRef.current) + diff;
+  };
+
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseRef.current.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    mouseRef.current.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchXRef.current === null) return;
+    const x = e.touches[0]?.clientX ?? touchXRef.current;
+    const dx = touchXRef.current - x;
+    touchXRef.current = x;
+    targetProgRef.current += dx * 0.012;
+  };
+
+  const handleTouchEnd = () => {
+    touchXRef.current = null;
+  };
+
+  const displayedProject = PROJECTS[hoveredIdx !== null ? hoveredIdx : activeIdx] || PROJECTS[0];
 
   return (
     <section
       id="projects"
-      className="relative w-full py-28 lg:py-40 overflow-hidden"
-      style={{ backgroundColor: '#000000' }}
+      ref={sectionRef}
+      className="relative py-20 sm:py-24 overflow-hidden bg-[#0A0A0A] text-white"
     >
-      {/* Background grid & subtle ambient glow */}
-      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+      {/* Subtle 50x50 architectural grid */}
       <div
         aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[420px] pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
+          backgroundSize: '50px 50px',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(176, 224, 230, 0.07) 0%, rgba(0, 255, 65, 0.03) 45%, transparent 72%)',
+            'radial-gradient(circle at 50% 50%, rgba(10,10,10,0) 28%, rgba(10,10,10,0.92) 100%)',
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-16">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="mb-14 lg:mb-20 text-center"
-        >
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <span
-              className="font-body text-xs uppercase tracking-[0.3em]"
-              style={{ color: 'rgba(176, 224, 230, 0.6)' }}
-            >
-              02
-            </span>
-            <div className="w-12 h-px" style={{ backgroundColor: 'rgba(176, 224, 230, 0.3)' }} />
-            <span
-              className="font-body text-xs uppercase tracking-[0.3em]"
-              style={{ color: 'rgba(176, 224, 230, 0.6)' }}
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Top Section Header + Espiral/Lista Switcher */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
+          <div>
+            <div className="flex items-center gap-3 mb-3">
+              <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#6EE858]">
+                02
+              </span>
+              <span className="h-px w-12 bg-white/20" />
+              <span className="font-mono text-xs uppercase tracking-[0.22em] text-white/55">
+                Proyectos Seleccionados ({String(PROJECTS.length).padStart(2, '0')})
+              </span>
+            </div>
+            <h2
+              className="font-display font-bold leading-tight text-white"
+              style={{ fontSize: 'clamp(2rem, 4.2vw, 3.4rem)', letterSpacing: '-0.03em' }}
             >
               Proyectos
-            </span>
+            </h2>
           </div>
 
-          <h2
-            className="font-display font-bold leading-tight"
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', color: '#ffffff' }}
+          {/* Pacome-inspired Spiral / List Toggle */}
+          <div
+            className="inline-flex items-center gap-3 self-start sm:self-auto px-4 py-2 rounded-full border border-white/15 bg-black/50 backdrop-blur-md"
+            role="tablist"
+            aria-label="Modo de visualización de proyectos"
           >
-            Mis{' '}
-            <span
-              className="inline-block"
-              style={{
-                background: 'linear-gradient(135deg, #B0E0E6 0%, #ffffff 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'spiral'}
+              onClick={() => setViewMode('spiral')}
+              className={`font-display text-sm font-semibold transition-colors ${
+                viewMode === 'spiral' ? 'text-white' : 'text-white/40 hover:text-white/75'
+              }`}
             >
-              Creaciones
-            </span>
-          </h2>
-
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/40 mt-4 flex items-center justify-center gap-2">
-            {isMobile ? (
-              <>
-                <MoveHorizontal size={13} className="text-[#B0E0E6]/70" />
-                <span>Desliza para explorar la galería 3D</span>
-              </>
-            ) : (
-              <span>Galería Infinita 3D • Pasa el cursor para pausar</span>
-            )}
-          </p>
-        </motion.div>
-      </div>
-
-      {/* 3D Perspective Infinite Glide Stage */}
-      <div
-        ref={stageRef}
-        onMouseEnter={() => {
-          if (!isMobile) isHoveredRef.current = true;
-        }}
-        onMouseLeave={() => {
-          if (!isMobile) isHoveredRef.current = false;
-        }}
-        className="relative z-10 w-full py-10 overflow-hidden"
-        style={{
-          perspective: '1400px',
-          perspectiveOrigin: '50% 50%',
-        }}
-      >
-        {/* Subtle edge fade masks for depth */}
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 left-0 w-24 lg:w-44 z-20 pointer-events-none"
-          style={{
-            background: 'linear-gradient(90deg, #000000 0%, transparent 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute inset-y-0 right-0 w-24 lg:w-44 z-20 pointer-events-none"
-          style={{
-            background: 'linear-gradient(270deg, #000000 0%, transparent 100%)',
-          }}
-        />
-
-        {/* Tilted 3D Plane Container */}
-        <div
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: reducedMotion ? 'none' : 'rotateX(5deg)',
-          }}
-        >
-          <motion.div
-            style={{
-              x,
-              gap: `${cardGap}px`,
-              transformStyle: 'preserve-3d',
-            }}
-            drag={isMobile ? 'x' : false}
-            dragConstraints={{ left: -singleSetWidth, right: 0 }}
-            dragElastic={0.12}
-            dragTransition={{ power: 0.28, timeConstant: 260 }}
-            onDragStart={() => {
-              isDraggingRef.current = true;
-            }}
-            onDragEnd={() => {
-              setTimeout(() => {
-                isDraggingRef.current = false;
-              }, 120);
-            }}
-            className={`flex items-stretch will-change-transform ${
-              isMobile ? 'cursor-grab active:cursor-grabbing px-6' : ''
-            }`}
-          >
-            {LOOP_PROJECTS.map((project, index) => (
-              <GlideCard
-                key={`${project.title}-${index}`}
-                project={project}
-                index={index}
-                x={x}
-                cardWidth={cardWidth}
-                cardGap={cardGap}
-                viewportWidth={viewportWidth}
-                reducedMotion={reducedMotion}
-                isDraggingRef={isDraggingRef}
-              />
-            ))}
-          </motion.div>
+              Espiral
+            </button>
+            <span className="w-1 h-1 rounded-full bg-white/35" />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={`font-display text-sm font-semibold transition-colors ${
+                viewMode === 'list' ? 'text-white' : 'text-white/40 hover:text-white/75'
+              }`}
+            >
+              Lista
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* ============================================================
+          MODE 1: 3D SPIRAL CAROUSEL (PURE CSS 3D + RAF)
+         ============================================================ */}
+      {viewMode === 'spiral' ? (
+        <div className="relative z-10">
+          <div
+            ref={stageRef}
+            onMouseMove={handleStageMouseMove}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="relative w-full h-[540px] sm:h-[620px] overflow-hidden select-none"
+            style={{ perspective: '1150px' }}
+          >
+            <div
+              ref={worldRef}
+              className="absolute left-1/2 top-1/2 w-[1px] h-[1px]"
+              style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
+            >
+              {PROJECTS.map((project, idx) => (
+                <div
+                  key={project.title}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  onClick={() => handleCardClick(idx)}
+                  className="absolute left-0 top-0 w-[270px] sm:w-[395px] aspect-[16/10] rounded-2xl overflow-hidden bg-[#141416] border border-white/15 hover:border-white/55 shadow-[0_32px_70px_-20px_rgba(0,0,0,0.85)] cursor-pointer transition-[border-color] duration-200"
+                  style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity, filter' }}
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    draggable={false}
+                    className="w-full h-full object-cover block"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Floating Bottom-Center White Pill + Arrows */}
+          <div className="relative z-20 flex items-center justify-center gap-2.5 sm:gap-3 px-4 -mt-4">
+            <button
+              type="button"
+              onClick={() => stepSpiral(-1)}
+              aria-label="Proyecto anterior"
+              className="w-11 h-11 rounded-full border border-white/15 bg-black/70 text-white flex items-center justify-center hover:bg-white/15 transition-colors shrink-0"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedProject(displayedProject)}
+              className="flex items-center gap-3.5 bg-white text-[#0A0A0A] pl-2 pr-4 py-1.5 rounded-full shadow-[0_22px_50px_-12px_rgba(0,0,0,0.75)] hover:-translate-y-0.5 transition-transform min-w-0 max-w-[360px] w-full sm:w-auto sm:min-w-[330px] text-left"
+            >
+              <span className="w-14 h-9 rounded-full overflow-hidden bg-[#141414] shrink-0 block">
+                <img
+                  src={displayedProject.image}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              </span>
+              <span className="flex flex-col flex-1 min-w-0">
+                <span className="font-display text-sm sm:text-[15px] font-bold tracking-tight truncate">
+                  {displayedProject.title}
+                </span>
+                <span className="text-[11px] text-[#5C5C58] truncate">
+                  {displayedProject.category}
+                </span>
+              </span>
+              <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F0F0EC] text-[#0A0A0A] shrink-0">
+                Ver →
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => stepSpiral(1)}
+              aria-label="Siguiente proyecto"
+              className="w-11 h-11 rounded-full border border-white/15 bg-black/70 text-white flex items-center justify-center hover:bg-white/15 transition-colors shrink-0"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* ============================================================
+           MODE 2: EDITORIAL LIST VIEW (FOR FAST RECRUITER SCANNING)
+           ============================================================ */
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 pt-2 pb-10">
+          <div className="group/list flex flex-col">
+            {PROJECTS.map((project, idx) => (
+              <button
+                key={project.title}
+                type="button"
+                onClick={() => setSelectedProject(project)}
+                onMouseEnter={() => setListHoverImg(project.image)}
+                onMouseLeave={() => setListHoverImg(null)}
+                onMouseMove={(e) => {
+                  if (previewRef.current) {
+                    previewRef.current.style.transform = `translate3d(${e.clientX + 24}px, ${e.clientY - 84}px, 0)`;
+                  }
+                }}
+                className="flex items-center justify-between gap-4 py-5 px-2 border-b border-white/10 text-left transition-all duration-200 group-hover/list:opacity-35 hover:!opacity-100 hover:pl-4"
+              >
+                <span className="flex items-baseline gap-4 min-w-0">
+                  <span className="font-mono text-xs text-[#6EE858] shrink-0">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-display text-xl sm:text-3xl font-bold tracking-tight text-white truncate">
+                    {project.title}
+                  </span>
+                </span>
+                <span className="font-mono text-[11px] sm:text-xs text-white/50 shrink-0 hidden sm:inline">
+                  {project.category}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Cursor-following thumbnail on desktop */}
+          <div
+            ref={previewRef}
+            aria-hidden="true"
+            className={`hidden md:block fixed top-0 left-0 w-[260px] aspect-[16/10] rounded-xl overflow-hidden border border-white/25 shadow-2xl pointer-events-none z-50 transition-opacity duration-150 ${
+              listHoverImg ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{ transform: 'translate3d(-999px, -999px, 0)' }}
+          >
+            {listHoverImg && (
+              <img src={listHoverImg} alt="" className="w-full h-full object-cover" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================
+          CASE-STUDY DETAIL MODAL
+         ============================================================ */}
+      {selectedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detalles de ${selectedProject.title}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedProject(null);
+          }}
+          className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+        >
+          <div className="relative w-full max-w-2xl rounded-2xl overflow-hidden bg-white text-[#0D0D0E] shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setSelectedProject(null)}
+              aria-label="Cerrar ficha del proyecto"
+              className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-black/80 text-white flex items-center justify-center hover:bg-black transition-colors"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="w-full aspect-[16/9.2] bg-[#141414] overflow-hidden">
+              <img
+                src={selectedProject.image}
+                alt={selectedProject.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="p-6 sm:p-7">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5C5C58] mb-1.5">
+                {selectedProject.category}
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-2.5">
+                {selectedProject.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[#4A4A46] mb-5">
+                {selectedProject.description}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5 mb-6">
+                {selectedProject.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#F2F2EE] text-[#141414]"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={selectedProject.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#0D0D0E] text-white text-sm font-semibold hover:bg-[#262628] transition-colors"
+                >
+                  Abrir Demo en Vivo
+                  <ExternalLink size={14} />
+                </a>
+                <a
+                  href={selectedProject.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-[#D4D4CE] bg-white text-[#0D0D0E] text-sm font-semibold hover:border-[#0D0D0E] transition-colors"
+                >
+                  <Github size={14} />
+                  Ver en GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
