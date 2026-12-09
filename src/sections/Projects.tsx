@@ -43,14 +43,14 @@ const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/nuveneqra007-rgb/apex-motors',
   },
   {
-    title: 'Nova AI',
-    category: 'Plataforma Multi-LLM + RAG',
+    title: 'Vekthor AI',
+    category: 'Asistente IA Multi-LLM + RAG',
     description:
-      'Asistente de inteligencia artificial con enrutamiento multi-proveedor (Gemini, Groq y OpenRouter), failover automático, memoria RAG y respuestas en streaming.',
-    image: '/assets/projects/nova-ai.png',
-    tech: ['TypeScript', 'Node.js', 'PostgreSQL', 'Streaming AI'],
-    liveUrl: 'https://nova-ai-xxk6.onrender.com/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb/Nova.ai',
+      'Asistente de inteligencia artificial con enrutamiento multi-proveedor (Gemini, Groq y OpenRouter), failover automático, memoria semántica RAG en Turso, interfaz Vórtice Vekthor y chat Editorial Flotante.',
+    image: '/assets/projects/vekthor-ai.png',
+    tech: ['TypeScript', 'Node.js', 'Turso (libSQL)', 'Streaming AI'],
+    liveUrl: 'https://vekthorai.vercel.app/',
+    githubUrl: 'https://github.com/nuveneqra007-rgb/Vekthor.ai',
   },
   {
     title: 'SuperN',
