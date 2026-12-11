@@ -99,11 +99,8 @@ export default function Preloader() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-white/50">
-        <span>ALEXANDER.DEV</span>
-        <span className="text-[#2DD4BF] min-w-[34px] text-right">
-          {String(progress).padStart(2, '0')}%
-        </span>
+      <div className="font-mono text-xs tracking-[0.16em] text-[#2DD4BF]">
+        {String(progress).padStart(2, '0')}%
       </div>
     </div>
   );
