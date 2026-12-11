@@ -1,0 +1,713 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import gsap from 'gsap';
+
+const NOTIF_MSGS = [
+  {
+    title: 'Build failed · TypeError',
+    sub: 'src/api/auth.ts:84',
+    ok: 'Build passing · 0 errors',
+    okSub: 'corregido · volviendo al diseño',
+  },
+  {
+    title: '500 Internal Server Error',
+    sub: 'POST /api/checkout',
+    ok: '200 OK · Tests 18/18',
+    okSub: 'resuelto · volviendo al diseño',
+  },
+  {
+    title: 'Hydration mismatch',
+    sub: 'HeroCanvas.tsx:142',
+    ok: 'Deploy listo · Producción',
+    okSub: 'verificado · volviendo al diseño',
+  },
+] as const;
+
+export default function HeroWorkstationCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(31, window.innerWidth / window.innerHeight, 0.1, 40);
+
+    const updateCamera = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      if (w < 640) {
+        camera.fov = 50;
+        camera.position.set(-0.55, 2.55, 6.75);
+        camera.lookAt(0.62, 1.34, 0.34);
+      } else if (w < 960) {
+        camera.fov = 39;
+        camera.position.set(-0.70, 2.38, 5.75);
+        camera.lookAt(0.48, 1.18, 0.34);
+      } else if (w < 1280) {
+        camera.fov = 33;
+        camera.position.set(-1.30, 2.24, 4.78);
+        camera.lookAt(-0.20, 0.88, 0.28);
+      } else {
+        camera.fov = 31;
+        camera.position.set(-1.22, 2.18, 4.48);
+        camera.lookAt(-0.26, 0.88, 0.26);
+      }
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 ? 1.35 : 1.5));
+      renderer.setSize(w, h);
+    };
+    updateCamera();
+    window.addEventListener('resize', updateCamera);
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xf0fdfa, 0x263240, 2.1));
+    scene.add(new THREE.AmbientLight(0x8899aa, 1.15));
+
+    const tealLight = new THREE.PointLight(0x2dd4bf, 5.8, 7.5, 1.25);
+    tealLight.position.set(0.55, 1.32, 0.55);
+    scene.add(tealLight);
+
+    const keyFill = new THREE.DirectionalLight(0xfff7ed, 2.0);
+    keyFill.position.set(-1.2, 2.4, 3.6);
+    scene.add(keyFill);
+
+    const rimLight = new THREE.DirectionalLight(0x5eead4, 1.35);
+    rimLight.position.set(-2.5, 2.4, -2.0);
+    scene.add(rimLight);
+
+    // Live CanvasTextures
+    const uiState = { cursorX: 280, cursorY: 165, cardX: 244, cardY: 152, guides: 0, codeScroll: 0 };
+    const notifState = { visible: false, done: false, alpha: 0, msgIdx: 0 };
+
+    const uiCanvas = document.createElement('canvas');
+    uiCanvas.width = 512;
+    uiCanvas.height = 310;
+    const uctx = uiCanvas.getContext('2d')!;
+    const uiTexture = new THREE.CanvasTexture(uiCanvas);
+    uiTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const drawDesignMonitor = () => {
+      uctx.fillStyle = '#0c1116';
+      uctx.fillRect(0, 0, 512, 310);
+      uctx.fillStyle = '#131a21';
+      uctx.fillRect(0, 0, 512, 26);
+      ['#ef4444', '#f59e0b', '#22c55e'].forEach((c, i) => {
+        uctx.fillStyle = c;
+        uctx.beginPath();
+        uctx.arc(16 + i * 14, 13, 3.5, 0, Math.PI * 2);
+        uctx.fill();
+      });
+      uctx.fillStyle = '#10161d';
+      uctx.fillRect(0, 26, 36, 284);
+      for (let i = 0; i < 6; i++) {
+        uctx.fillStyle = i === 1 ? 'rgba(45,212,191,0.38)' : 'rgba(255,255,255,0.08)';
+        uctx.fillRect(10, 44 + i * 28, 16, 16);
+      }
+      uctx.fillStyle = '#10161d';
+      uctx.fillRect(410, 26, 102, 284);
+      ['#2DD4BF', '#0F766E', '#E2E8F0', '#94A3B8', '#1E293B', '#38BDF8', '#818CF8', '#050505'].forEach((c, i) => {
+        uctx.fillStyle = c;
+        uctx.fillRect(424 + (i % 4) * 19, 44 + Math.floor(i / 4) * 20, 14, 14);
+      });
+      uctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      uctx.lineWidth = 1;
+      uctx.strokeRect(58, 46, 330, 232);
+      uctx.fillStyle = '#172029';
+      uctx.fillRect(76, 66, 150, 92);
+      uctx.strokeStyle = 'rgba(45,212,191,0.28)';
+      uctx.strokeRect(76, 66, 150, 92);
+      uctx.beginPath();
+      uctx.moveTo(76, 66);
+      uctx.lineTo(226, 158);
+      uctx.stroke();
+      uctx.fillStyle = 'rgba(255,255,255,0.28)';
+      uctx.fillRect(244, 72, 110, 9);
+      uctx.fillStyle = 'rgba(255,255,255,0.12)';
+      uctx.fillRect(244, 90, 90, 6);
+      uctx.fillRect(244, 104, 72, 6);
+      uctx.fillStyle = '#172029';
+      uctx.fillRect(76, 174, 70, 82);
+      uctx.fillRect(156, 174, 70, 82);
+
+      const cx = uiState.cardX;
+      const cy = uiState.cardY;
+      uctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+      uctx.fillRect(cx, cy, 120, 92);
+      uctx.strokeStyle = '#2DD4BF';
+      uctx.lineWidth = 1.6;
+      uctx.strokeRect(cx, cy, 120, 92);
+      uctx.fillStyle = 'rgba(255,255,255,0.5)';
+      uctx.fillRect(cx + 12, cy + 16, 68, 7);
+      uctx.fillStyle = 'rgba(255,255,255,0.2)';
+      uctx.fillRect(cx + 12, cy + 32, 90, 5);
+      uctx.fillStyle = '#2DD4BF';
+      uctx.fillRect(cx + 12, cy + 60, 48, 16);
+
+      if (uiState.guides > 0.05) {
+        uctx.strokeStyle = `rgba(45, 212, 191, ${(0.85 * uiState.guides).toFixed(2)})`;
+        uctx.setLineDash([4, 3]);
+        uctx.beginPath();
+        uctx.moveTo(cx, 46);
+        uctx.lineTo(cx, 278);
+        uctx.moveTo(58, cy);
+        uctx.lineTo(388, cy);
+        uctx.stroke();
+        uctx.setLineDash([]);
+      }
+
+      const mx = uiState.cursorX;
+      const my = uiState.cursorY;
+      uctx.fillStyle = '#ffffff';
+      uctx.strokeStyle = '#050505';
+      uctx.lineWidth = 1.8;
+      uctx.beginPath();
+      uctx.moveTo(mx, my);
+      uctx.lineTo(mx + 15, my + 10);
+      uctx.lineTo(mx + 8, my + 12);
+      uctx.lineTo(mx + 5, my + 19);
+      uctx.closePath();
+      uctx.fill();
+      uctx.stroke();
+      uiTexture.needsUpdate = true;
+    };
+
+    const codeCanvas = document.createElement('canvas');
+    codeCanvas.width = 360;
+    codeCanvas.height = 280;
+    const cctx = codeCanvas.getContext('2d')!;
+    const codeTexture = new THREE.CanvasTexture(codeCanvas);
+    codeTexture.colorSpace = THREE.SRGBColorSpace;
+    const CODE_LINES = Array.from({ length: 36 }, (_, i) => ({
+      indent: [0, 1, 2, 2, 3, 2, 1, 0, 1, 2][i % 10] * 16,
+      segs: [
+        { w: 28 + ((i * 19) % 44), c: i % 3 === 0 ? '#2DD4BF' : '#94a3b8' },
+        { w: 36 + ((i * 29) % 72), c: i % 2 === 0 ? '#e2e8f0' : '#2DD4BF' },
+        { w: 18 + ((i * 13) % 48), c: '#64748b' },
+      ],
+    }));
+
+    const drawCodeMonitor = () => {
+      cctx.fillStyle = '#0a0f14';
+      cctx.fillRect(0, 0, 360, 280);
+      cctx.fillStyle = '#111820';
+      cctx.fillRect(0, 0, 360, 24);
+      ['#ef4444', '#f59e0b', '#22c55e'].forEach((c, i) => {
+        cctx.fillStyle = c;
+        cctx.beginPath();
+        cctx.arc(14 + i * 12, 12, 3, 0, Math.PI * 2);
+        cctx.fill();
+      });
+      cctx.save();
+      cctx.beginPath();
+      cctx.rect(0, 24, 360, 256);
+      cctx.clip();
+      CODE_LINES.forEach((line, idx) => {
+        const y = 40 + idx * 14 - uiState.codeScroll;
+        if (y < 20 || y > 286) return;
+        let x = 22 + line.indent;
+        line.segs.forEach((s) => {
+          cctx.fillStyle = s.c;
+          cctx.fillRect(x, y, s.w, 5);
+          x += s.w + 8;
+        });
+      });
+
+      if (notifState.alpha > 0.02) {
+        const cur = NOTIF_MSGS[notifState.msgIdx % NOTIF_MSGS.length];
+        const accent = notifState.done ? '#10b981' : '#ef4444';
+        const bgTint = notifState.done ? 'rgba(16, 185, 129, 0.24)' : 'rgba(239, 68, 68, 0.24)';
+        cctx.globalAlpha = notifState.alpha;
+        cctx.fillStyle = bgTint;
+        cctx.strokeStyle = accent;
+        cctx.lineWidth = 1.6;
+        cctx.fillRect(142, 34, 206, 42);
+        cctx.strokeRect(142, 34, 206, 42);
+        cctx.fillStyle = accent;
+        cctx.beginPath();
+        cctx.arc(158, 55, 7, 0, Math.PI * 2);
+        cctx.fill();
+        cctx.fillStyle = '#ffffff';
+        cctx.font = 'bold 10px sans-serif';
+        cctx.fillText(notifState.done ? '✓' : '✕', 154.5, 58.5);
+        cctx.fillStyle = '#f8fafc';
+        cctx.font = 'bold 10.5px monospace';
+        cctx.fillText(notifState.done ? cur.ok : cur.title, 171, 52);
+        cctx.fillStyle = '#cbd5e1';
+        cctx.font = '9px monospace';
+        cctx.fillText(notifState.done ? 'Listo · 0 fallos' : cur.sub, 171, 66);
+        cctx.globalAlpha = 1;
+      }
+      cctx.restore();
+      codeTexture.needsUpdate = true;
+    };
+
+    const pillCanvas = document.createElement('canvas');
+    pillCanvas.width = 440;
+    pillCanvas.height = 114;
+    const pctx = pillCanvas.getContext('2d')!;
+    const pillTexture = new THREE.CanvasTexture(pillCanvas);
+    pillTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const drawNotifPill = () => {
+      pctx.clearRect(0, 0, 440, 114);
+      const cur = NOTIF_MSGS[notifState.msgIdx % NOTIF_MSGS.length];
+      const accent = notifState.done ? '#10b981' : '#ef4444';
+      const fillBg = notifState.done ? 'rgba(6, 28, 22, 0.95)' : 'rgba(32, 10, 12, 0.95)';
+      pctx.fillStyle = fillBg;
+      pctx.strokeStyle = accent;
+      pctx.lineWidth = 3.2;
+      pctx.beginPath();
+      pctx.roundRect(8, 8, 424, 86, 18);
+      pctx.fill();
+      pctx.stroke();
+      pctx.beginPath();
+      pctx.moveTo(206, 94);
+      pctx.lineTo(234, 94);
+      pctx.lineTo(220, 110);
+      pctx.closePath();
+      pctx.fillStyle = accent;
+      pctx.fill();
+      pctx.fillStyle = accent;
+      pctx.beginPath();
+      pctx.arc(42, 51, 15, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.fillStyle = '#ffffff';
+      pctx.font = 'bold 19px Inter, sans-serif';
+      pctx.textAlign = 'center';
+      pctx.textBaseline = 'middle';
+      pctx.fillText(notifState.done ? '✓' : '✕', 42, 52);
+      pctx.textAlign = 'left';
+      pctx.textBaseline = 'alphabetic';
+      pctx.fillStyle = '#ffffff';
+      pctx.font = 'bold 20px Inter, sans-serif';
+      pctx.fillText(notifState.done ? cur.ok : cur.title, 70, 47);
+      pctx.fillStyle = notifState.done ? '#a7f3d0' : '#fca5a5';
+      pctx.font = '14.5px monospace';
+      pctx.fillText(notifState.done ? cur.okSub : cur.sub, 70, 73);
+      pillTexture.needsUpdate = true;
+    };
+    drawNotifPill();
+
+    // Unified Workstation
+    const world = new THREE.Group();
+    world.position.set(0.36, 0.0, 0.30);
+    world.rotation.y = 2.02;
+    scene.add(world);
+
+    const matDesk = new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.68, metalness: 0.14 });
+    const matMetal = new THREE.MeshStandardMaterial({ color: 0x242a34, roughness: 0.45, metalness: 0.42 });
+    const matTealGlow = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      emissive: 0x2dd4bf,
+      emissiveIntensity: 0.85,
+      roughness: 0.3,
+    });
+    const matMug = new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.35, metalness: 0.1 });
+
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.045, 0.96), matDesk);
+    deskTop.position.set(-0.08, 0.6725, 0.72);
+    world.add(deskTop);
+
+    [-1.12, 0.96].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.67, 0.82), matMetal);
+      leg.position.set(lx, 0.335, 0.72);
+      world.add(leg);
+    });
+
+    const deskMat = new THREE.Mesh(
+      new THREE.BoxGeometry(1.18, 0.006, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0x0f1319, roughness: 0.92 })
+    );
+    deskMat.position.set(-0.04, 0.698, 0.43);
+    world.add(deskMat);
+
+    // Main Design Monitor
+    const mon1 = new THREE.Group();
+    mon1.position.set(0.24, 1.18, 0.94);
+    mon1.rotation.y = Math.PI + 0.16;
+    world.add(mon1);
+    mon1.add(new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.62, 0.045), matMetal));
+    const mon1Scr = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.56), new THREE.MeshBasicMaterial({ map: uiTexture }));
+    mon1Scr.position.z = 0.025;
+    mon1.add(mon1Scr);
+    const mon1Stand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.34, 0.042), matMetal);
+    mon1Stand.position.set(0, -0.34, -0.02);
+    mon1.add(mon1Stand);
+    const mon1Base = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.20), matMetal);
+    mon1Base.position.set(0, -0.48, 0.01);
+    mon1.add(mon1Base);
+
+    // Secondary Code Monitor + Red/Green Notification Pill
+    const mon2 = new THREE.Group();
+    mon2.position.set(-0.74, 1.15, 0.72);
+    mon2.rotation.y = Math.PI - 0.46;
+    world.add(mon2);
+    mon2.add(new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.56, 0.042), matMetal));
+    const mon2Scr = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.50), new THREE.MeshBasicMaterial({ map: codeTexture }));
+    mon2Scr.position.z = 0.024;
+    mon2.add(mon2Scr);
+    const mon2Stand = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.31, 0.04), matMetal);
+    mon2Stand.position.set(0, -0.32, -0.02);
+    mon2.add(mon2Stand);
+    const mon2Base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.18), matMetal);
+    mon2Base.position.set(0, -0.45, 0.01);
+    mon2.add(mon2Base);
+
+    const notifMat = new THREE.MeshBasicMaterial({ map: pillTexture, transparent: true, opacity: 0, depthTest: false });
+    const notifMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.176), notifMat);
+    notifMesh.position.set(0.0, 0.42, 0.06);
+    notifMesh.scale.set(0.001, 0.001, 0.001);
+    notifMesh.renderOrder = 10;
+    mon2.add(notifMesh);
+
+    const alertLight = new THREE.PointLight(0xef4444, 0, 2.8, 1.5);
+    alertLight.position.set(0.0, 0.12, 0.35);
+    mon2.add(alertLight);
+
+    // 3D Mechanical Keyboard with Individual Keycaps
+    const kb = new THREE.Group();
+    kb.position.set(0.08, 0.706, 0.38);
+    world.add(kb);
+    kb.add(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.014, 0.145),
+        new THREE.MeshStandardMaterial({ color: 0x161a21, roughness: 0.42, metalness: 0.55 })
+      )
+    );
+    const kbGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.395, 0.125),
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.55 })
+    );
+    kbGlow.rotation.x = -Math.PI / 2;
+    kbGlow.position.y = 0.0075;
+    kb.add(kbGlow);
+
+    const keycapData: Array<{ x: number; y: number; z: number; sx: number; sz: number; accent: boolean }> = [];
+    [
+      { z: 0.048, n: 13, w: 0.024 },
+      { z: 0.024, n: 13, w: 0.024 },
+      { z: 0.0, n: 12, w: 0.025 },
+      { z: -0.024, n: 11, w: 0.027 },
+    ].forEach((r) => {
+      const span = 0.37;
+      const step = span / r.n;
+      const sx = -span / 2 + step / 2;
+      for (let i = 0; i < r.n; i++) {
+        keycapData.push({
+          x: sx + i * step,
+          y: 0.012,
+          z: r.z,
+          sx: r.w,
+          sz: 0.019,
+          accent: (r.z > 0.04 && i === r.n - 1) || (r.z === 0 && i === 0),
+        });
+      }
+    });
+    keycapData.push({ x: 0, y: 0.012, z: -0.048, sx: 0.145, sz: 0.019, accent: false });
+    const keyInst = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 0.009, 1),
+      new THREE.MeshStandardMaterial({ color: 0x222832, roughness: 0.55, metalness: 0.18 }),
+      keycapData.length
+    );
+    const dummy = new THREE.Object3D();
+    const cNorm = new THREE.Color(0x252c38);
+    const cAcc = new THREE.Color(0x2dd4bf);
+    keycapData.forEach((k, idx) => {
+      dummy.position.set(k.x, k.y, k.z);
+      dummy.scale.set(k.sx, 1, k.sz);
+      dummy.updateMatrix();
+      keyInst.setMatrixAt(idx, dummy.matrix);
+      keyInst.setColorAt(idx, k.accent ? cAcc : cNorm);
+    });
+    keyInst.instanceMatrix.needsUpdate = true;
+    if (keyInst.instanceColor) keyInst.instanceColor.needsUpdate = true;
+    kb.add(keyInst);
+
+    // Mug + Sketchbook
+    const mug = new THREE.Group();
+    mug.position.set(0.54, 0.765, 0.54);
+    world.add(mug);
+    mug.add(new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.054, 0.14, 20), matMug));
+    const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.01, 10, 18, Math.PI), matMug);
+    mugHandle.rotation.z = -Math.PI / 2;
+    mugHandle.position.x = 0.056;
+    mug.add(mugHandle);
+
+    const book = new THREE.Group();
+    book.position.set(0.60, 0.708, 0.78);
+    book.rotation.y = 0.22;
+    world.add(book);
+    book.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.026, 0.35), matMetal));
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.355), matTealGlow);
+    band.position.x = 0.08;
+    book.add(band);
+
+    // Static Ergonomic Chair
+    const chair = new THREE.Group();
+    chair.position.set(0.0, 0.0, -0.04);
+    world.add(chair);
+    const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.46), matMetal);
+    cSeat.position.set(0, 0.44, 0.02);
+    chair.add(cSeat);
+    const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.66, 0.065), matMetal);
+    cBack.position.set(0, 0.80, -0.19);
+    cBack.rotation.x = -0.08;
+    chair.add(cBack);
+    const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.42, 12), matMetal);
+    cStem.position.set(0, 0.21, 0.01);
+    chair.add(cStem);
+    const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.035, 16), matMetal);
+    cBase.position.set(0, 0.02, 0.01);
+    chair.add(cBase);
+
+    // Independent 3D Ergonomic Mouse (David Heckhoff mouse.ts grab/release architecture)
+    const heroMouseObj = new THREE.Group();
+    const mouseOrigin = new THREE.Vector3(-0.262, 0.713, 0.375);
+    heroMouseObj.position.copy(mouseOrigin);
+    world.add(heroMouseObj);
+
+    const mouseShell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 20, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.32, metalness: 0.28 })
+    );
+    mouseShell.scale.set(0.70, 0.40, 1.18);
+    heroMouseObj.add(mouseShell);
+
+    const mouseWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.014, 12), matTealGlow);
+    mouseWheel.rotation.z = Math.PI / 2;
+    mouseWheel.position.set(0, 0.015, 0.022);
+    heroMouseObj.add(mouseWheel);
+
+    // Load Baked Blender IK GLB
+    const manager = new THREE.LoadingManager();
+    manager.onProgress = (_u, l, t) => {
+      const pct = Math.min(100, Math.round((l / Math.max(1, t)) * 100));
+      window.dispatchEvent(new CustomEvent('hero3d-progress', { detail: pct }));
+    };
+    manager.onLoad = () => {
+      window.dispatchEvent(new CustomEvent('hero3d-ready'));
+    };
+
+    const loader = new GLTFLoader(manager);
+    let mixer: THREE.AnimationMixer | null = null;
+    let rightHandBone: THREE.Object3D | null = null;
+    let idleAction: THREE.AnimationAction | null = null;
+    let typingAction: THREE.AnimationAction | null = null;
+    let isTyping = false;
+    let notifPending = false;
+    let stateTimer = 0;
+    let disposed = false;
+    const delayedCalls: gsap.core.Tween[] = [];
+
+    const triggerCodeNotification = () => {
+      if (!idleAction || !typingAction || isTyping || notifPending || disposed) return;
+      notifPending = true;
+      notifState.done = false;
+      notifState.visible = true;
+      drawNotifPill();
+
+      gsap.killTweensOf([notifMesh.scale, notifMat, notifState, alertLight]);
+      alertLight.color.setHex(0xef4444);
+      gsap.to(alertLight, { intensity: 2.2, duration: 0.3, ease: 'power2.out' });
+      gsap.to(notifMesh.scale, { x: 1, y: 1, z: 1, duration: 0.38, ease: 'back.out(1.7)' });
+      gsap.to(notifMat, { opacity: 1, duration: 0.28 });
+      gsap.to(notifState, { alpha: 1, duration: 0.25 });
+
+      delayedCalls.push(
+        gsap.delayedCall(0.32, () => {
+          if (disposed || !typingAction || !idleAction) return;
+          isTyping = true;
+          notifPending = false;
+          typingAction.reset().play();
+          idleAction.crossFadeTo(typingAction, 0.3, false);
+        })
+      );
+
+      delayedCalls.push(
+        gsap.delayedCall(3.85, () => {
+          if (disposed) return;
+          notifState.done = true;
+          drawNotifPill();
+          alertLight.color.setHex(0x10b981);
+          gsap.fromTo(
+            notifMesh.scale,
+            { x: 0.94, y: 0.94, z: 0.94 },
+            { x: 1.03, y: 1.03, z: 1.03, duration: 0.25, ease: 'back.out(2)' }
+          );
+          gsap.to(alertLight, { intensity: 2.4, duration: 0.25 });
+        })
+      );
+
+      delayedCalls.push(
+        gsap.delayedCall(5.05, () => {
+          if (disposed) return;
+          gsap.to(alertLight, { intensity: 0, duration: 0.35 });
+          gsap.to(notifMesh.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.32, ease: 'power2.in' });
+          gsap.to(notifMat, { opacity: 0, duration: 0.3 });
+          gsap.to(notifState, {
+            alpha: 0,
+            duration: 0.28,
+            onComplete: () => {
+              notifState.visible = false;
+              notifState.msgIdx = (notifState.msgIdx + 1) % NOTIF_MSGS.length;
+            },
+          });
+        })
+      );
+    };
+
+    loader.load('/models/alexander_station.glb', (gltf) => {
+      if (disposed) return;
+      const root = gltf.scene;
+      root.traverse((obj) => {
+        if (
+          (obj as THREE.Bone).isBone &&
+          (obj.name === 'mixamorigRightHand' || obj.name === 'mixamorig:RightHand')
+        ) {
+          rightHandBone = obj;
+        }
+        if ((obj as THREE.Mesh).isMesh) {
+          const mat = (obj as THREE.Mesh).material;
+          if (mat && !Array.isArray(mat)) {
+            mat.side = THREE.DoubleSide;
+          }
+        }
+      });
+      world.add(root);
+
+      mixer = new THREE.AnimationMixer(root);
+      const idleClip = gltf.animations.find((c) => c.name === 'desktop-idle') || gltf.animations[0];
+      const typeClip = gltf.animations.find((c) => c.name === 'typing-burst') || gltf.animations[1];
+
+      if (idleClip) {
+        idleAction = mixer.clipAction(idleClip);
+        idleAction.setLoop(THREE.LoopPingPong, Infinity);
+        idleAction.play();
+      }
+      if (typeClip) {
+        typingAction = mixer.clipAction(typeClip);
+        typingAction.setLoop(THREE.LoopOnce, 1);
+        typingAction.clampWhenFinished = true;
+      }
+
+      mixer.addEventListener('finished', (e) => {
+        if (e.action === typingAction && idleAction) {
+          isTyping = false;
+          stateTimer = 0;
+          idleAction.reset().play();
+          typingAction.crossFadeTo(idleAction, 0.35, false);
+        }
+      });
+    });
+
+    // Performance: pause rendering when tab hidden OR scrolled out of Hero viewport
+    let tabVisible = document.visibilityState === 'visible';
+    let inViewport = true;
+    const onVisibilityChange = () => {
+      tabVisible = document.visibilityState === 'visible';
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inViewport = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+
+    const clock = new THREE.Clock();
+    const handLocalPos = new THREE.Vector3();
+    let rafId = 0;
+
+    const animate = (t: number) => {
+      rafId = requestAnimationFrame(animate);
+      if (!tabVisible || !inViewport) {
+        clock.getDelta();
+        return;
+      }
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (mixer) mixer.update(dt);
+
+      if (!isTyping && !notifPending && idleAction && typingAction) {
+        stateTimer += dt;
+        if (stateTimer >= 3.2) {
+          stateTimer = 0;
+          triggerCodeNotification();
+        }
+      }
+
+      let isHoldingMouse = false;
+      if (rightHandBone) {
+        rightHandBone.getWorldPosition(handLocalPos);
+        world.worldToLocal(handLocalPos);
+
+        if (
+          handLocalPos.y <= 0.774 &&
+          handLocalPos.x >= -0.38 &&
+          handLocalPos.x <= -0.15 &&
+          handLocalPos.z >= 0.24 &&
+          handLocalPos.z <= 0.48
+        ) {
+          isHoldingMouse = true;
+          const targetX = handLocalPos.x - 0.032;
+          const targetZ = handLocalPos.z + 0.055;
+          heroMouseObj.position.x += (targetX - heroMouseObj.position.x) * 0.35;
+          heroMouseObj.position.z += (targetZ - heroMouseObj.position.z) * 0.35;
+          heroMouseObj.position.y = 0.713;
+        }
+      }
+
+      if (isHoldingMouse) {
+        const dx = heroMouseObj.position.x - mouseOrigin.x;
+        const dz = heroMouseObj.position.z - mouseOrigin.z;
+        const motion = Math.hypot(dx, dz);
+        uiState.cursorX += (285 - dx * 950 - uiState.cursorX) * 0.22;
+        uiState.cursorY += (172 + dz * 950 - uiState.cursorY) * 0.22;
+        uiState.cardX += (244 - dx * 420 - uiState.cardX) * 0.18;
+        uiState.cardY += (152 + dz * 420 - uiState.cardY) * 0.18;
+        uiState.guides += (Math.min(1, motion * 26) - uiState.guides) * 0.15;
+      } else {
+        uiState.guides *= 0.9;
+      }
+
+      if (isTyping) {
+        uiState.codeScroll = (uiState.codeScroll + dt * 36) % 190;
+      }
+
+      tealLight.intensity = 5.4 + Math.sin(t * 0.0022) * 0.4;
+      drawDesignMonitor();
+      drawCodeMonitor();
+      renderer.render(scene, camera);
+    };
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      delayedCalls.forEach((c) => c.kill());
+      gsap.killTweensOf([notifMesh.scale, notifMat, notifState, alertLight]);
+      window.removeEventListener('resize', updateCamera);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      observer.disconnect();
+      uiTexture.dispose();
+      codeTexture.dispose();
+      pillTexture.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block z-[1]" />;
+}
