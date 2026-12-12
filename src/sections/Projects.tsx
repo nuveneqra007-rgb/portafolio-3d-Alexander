@@ -170,7 +170,6 @@ export default function Projects() {
       m.cx += (m.tx - m.cx) * 0.06;
       m.cy += (m.ty - m.cy) * 0.06;
 
-      const vel = Math.abs(targetProgRef.current - currentProgRef.current);
       const isCompact = window.innerWidth < 768;
       const N = PROJECTS.length;
       const R = isCompact ? 320 : 555;
@@ -205,12 +204,12 @@ export default function Projects() {
         const scale = 0.62 + front * 0.42;
         const opacity = Math.max(0, 1 - Math.abs(d) * 0.24) * (0.28 + front * 0.72);
         const bright = 0.42 + front * 0.58;
-        const blur = Math.max(0, (1 - front) * 2.4 + Math.min(3.0, vel * 9 * (1 - front * 0.6)));
 
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) translate(-50%, -50%) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(Math.round(front * 100));
-        el.style.filter = `brightness(${bright.toFixed(2)})${blur > 0.25 ? ` blur(${blur.toFixed(1)}px)` : ''}`;
+        // Sin blur() por frame: era el mayor coste de pintado del carrusel
+        el.style.filter = `brightness(${bright.toFixed(2)})`;
         el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
       }
 

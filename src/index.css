@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -248,4 +248,258 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* ── SOBRE MÍ · partículas tiza (ultraligero: canvas 2D + transform/opacity) ── */
+.font-plex {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.about-track {
+  position: relative;
+  height: 340vh;
+  background: #050505;
+}
+
+.about-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse 46% 52% at 50% 47%, rgba(255, 255, 255, 0.05) 0%, rgba(45, 212, 191, 0.025) 40%, rgba(5, 5, 5, 0) 76%), #050505;
+}
+
+.about-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.about-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 130vw;
+  height: 44vh;
+  transform: translateX(-50%) perspective(520px) rotateX(72deg);
+  transform-origin: center bottom;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 52% 64% at 50% 62%, black 0%, transparent 74%);
+  mask-image: radial-gradient(ellipse 52% 64% at 50% 62%, black 0%, transparent 74%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.about-pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.about-ring {
+  position: relative;
+  width: 190px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14) 0%, rgba(45, 212, 191, 0.05) 52%, transparent 74%);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.12), inset 0 0 16px rgba(255, 255, 255, 0.12);
+}
+
+.about-ring::after {
+  content: '';
+  position: absolute;
+  inset: 5px 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(45, 212, 191, 0.38);
+}
+
+.about-counter {
+  margin-top: 8px;
+  padding: 3px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(5, 5, 5, 0.75);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-card {
+  position: absolute;
+  z-index: 3;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-card.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Sin backdrop-filter a propósito: fondo casi opaco = cero coste de GPU al hacer scroll */
+.about-box {
+  background: rgba(10, 12, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.about-card--identity { top: 23%; left: clamp(28px, 11vw, 200px); width: 252px; }
+.about-card--bio { top: 52%; left: clamp(24px, 7.5vw, 136px); width: 328px; }
+.about-card--skills { top: 32%; right: clamp(28px, 9vw, 160px); width: 292px; }
+
+.about-connector {
+  position: absolute;
+  top: 50%;
+  width: 64px;
+  height: 1px;
+}
+
+.about-connector--right {
+  left: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.8));
+}
+
+.about-connector--left {
+  right: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.22));
+}
+
+.about-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+  transform: translateY(-50%);
+}
+
+.about-connector--right .about-dot { right: -4px; }
+.about-connector--left .about-dot { left: -4px; }
+
+.about-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.about-loc {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.about-bio {
+  font-size: 12.5px;
+  line-height: 1.68;
+  color: rgba(244, 244, 246, 0.9);
+}
+
+.about-skills-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.about-skills {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: rgba(244, 244, 246, 0.86);
+}
+
+.about-skills li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.35;
+}
+
+.about-skills li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(244, 244, 246, 0.55);
+  flex-shrink: 0;
+}
+
+/* Laptop */
+@media (max-width: 1279px) {
+  .about-card--identity { left: clamp(20px, 5vw, 90px); width: 244px; }
+  .about-card--bio { left: clamp(20px, 4vw, 72px); width: 298px; }
+  .about-card--skills { right: clamp(20px, 4.5vw, 82px); width: 282px; }
+  .about-connector { width: 42px; }
+}
+
+/* Tablet */
+@media (max-width: 959px) {
+  .about-connector { display: none; }
+  .about-box { padding: 13px 16px; border-radius: 11px; }
+  .about-card--identity { top: 11%; left: 22px; width: 240px; }
+  .about-card--bio { top: auto; bottom: 132px; left: 22px; width: calc(50% - 30px); }
+  .about-card--skills { top: auto; bottom: 132px; right: 22px; width: calc(50% - 30px); }
+  .about-pedestal { bottom: 40px; }
+  .about-ring { width: 156px; height: 28px; }
+}
+
+/* Teléfono */
+@media (max-width: 639px) {
+  .about-box { padding: 11px 14px; border-radius: 10px; }
+  .about-card--identity {
+    top: 70px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: 340px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .about-name { font-size: 19px; }
+  .about-loc { margin-top: 4px; font-size: 11.5px; }
+  .about-card--bio { top: auto; bottom: 186px; left: 16px; right: 16px; width: auto; }
+  .about-bio { font-size: 11.5px; line-height: 1.55; }
+  .about-card--skills { top: auto; bottom: 60px; left: 16px; right: 16px; width: auto; }
+  .about-skills-title { font-size: 15px; margin-bottom: 7px; }
+  .about-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 11px; }
+  .about-pedestal { bottom: 12px; }
+  .about-ring { width: 124px; height: 22px; }
+  .about-counter { font-size: 12px; padding: 2px 9px; margin-top: 4px; }
+}
+
+/* Pantallas bajas (laptops 1366×650, móviles en horizontal) */
+@media (max-height: 640px) and (min-width: 640px) {
+  .about-card--identity { top: 14%; }
+  .about-card--bio { top: 50%; }
+  .about-card--skills { top: 24%; }
+  .about-pedestal { bottom: 24px; }
 }

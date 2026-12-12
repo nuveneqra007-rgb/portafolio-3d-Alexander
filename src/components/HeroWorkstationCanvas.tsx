@@ -24,7 +24,18 @@ const NOTIF_MSGS = [
   },
 ] as const;
 
-export default function HeroWorkstationCanvas() {
+interface HeroWorkstationCanvasProps {
+  /** Progreso 0..1 del scroll del hero (transición "Zoom 3D al monitor"). */
+  progressRef: React.RefObject<number>;
+}
+
+// Pose final de la cámara al terminar el zoom hacia el monitor (coordenadas de escena).
+const ZOOM_END_POS = new THREE.Vector3(0.42, 1.38, 1.45);
+const ZOOM_END_LOOK = new THREE.Vector3(0.45, 1.12, 0.12);
+
+const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -43,27 +54,40 @@ export default function HeroWorkstationCanvas() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(31, window.innerWidth / window.innerHeight, 0.1, 40);
 
+    // Pose base por dispositivo; la pose real se interpola con el scroll en cada frame.
+    const basePos = new THREE.Vector3();
+    const baseLook = new THREE.Vector3();
+    const curLook = new THREE.Vector3();
+
+    const applyCameraProgress = (p: number) => {
+      const e = easeInOutQuad(Math.max(0, Math.min(1, p)));
+      camera.position.lerpVectors(basePos, ZOOM_END_POS, e);
+      curLook.lerpVectors(baseLook, ZOOM_END_LOOK, e);
+      camera.lookAt(curLook);
+    };
+
     const updateCamera = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera.aspect = w / h;
       if (w < 640) {
         camera.fov = 50;
-        camera.position.set(-0.55, 2.55, 6.75);
-        camera.lookAt(0.62, 1.34, 0.34);
+        basePos.set(-0.55, 2.55, 6.75);
+        baseLook.set(0.62, 1.34, 0.34);
       } else if (w < 960) {
         camera.fov = 39;
-        camera.position.set(-0.70, 2.38, 5.75);
-        camera.lookAt(0.48, 1.18, 0.34);
+        basePos.set(-0.70, 2.38, 5.75);
+        baseLook.set(0.48, 1.18, 0.34);
       } else if (w < 1280) {
         camera.fov = 33;
-        camera.position.set(-1.30, 2.24, 4.78);
-        camera.lookAt(-0.20, 0.88, 0.28);
+        basePos.set(-1.30, 2.24, 4.78);
+        baseLook.set(-0.20, 0.88, 0.28);
       } else {
         camera.fov = 31;
-        camera.position.set(-1.22, 2.18, 4.48);
-        camera.lookAt(-0.26, 0.88, 0.26);
+        basePos.set(-1.22, 2.18, 4.48);
+        baseLook.set(-0.26, 0.88, 0.26);
       }
+      applyCameraProgress(progressRef.current ?? 0);
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 ? 1.35 : 1.5));
       renderer.setSize(w, h);
@@ -634,11 +658,14 @@ export default function HeroWorkstationCanvas() {
 
     const animate = (t: number) => {
       rafId = requestAnimationFrame(animate);
-      if (!tabVisible || !inViewport) {
+      const scrollP = progressRef.current ?? 0;
+      // Escena tapada por completo al final del zoom: no gastar GPU.
+      if (!tabVisible || !inViewport || scrollP >= 0.995) {
         clock.getDelta();
         return;
       }
       const dt = Math.min(clock.getDelta(), 0.05);
+      applyCameraProgress(scrollP);
       if (mixer) mixer.update(dt);
 
       if (!isTyping && !notifPending && idleAction && typingAction) {
@@ -707,7 +734,7 @@ export default function HeroWorkstationCanvas() {
       pillTexture.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [progressRef]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block z-[1]" />;
 }

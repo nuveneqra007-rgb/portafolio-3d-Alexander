@@ -195,7 +195,7 @@ export default function Contact() {
                         aria-label={item.name}
                         title={item.name}
                         style={{ pointerEvents: 'auto' }}
-                        className="about-orbit-item group/icon relative z-30 flex items-center justify-center w-12 h-12 rounded-2xl border backdrop-blur-xl transition-all duration-300 hover:scale-110"
+                        className="about-orbit-item group/icon relative z-30 flex items-center justify-center w-12 h-12 rounded-2xl border transition-all duration-300 hover:scale-110"
                       >
                         <span
                           className="absolute inset-0 rounded-2xl transition-all duration-300"

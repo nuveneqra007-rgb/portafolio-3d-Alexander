@@ -1,31 +1,19 @@
+/**
+ * Grano de película estático.
+ * Antes: capa fija 200% con mix-blend-overlay + animación infinita → obligaba al
+ * navegador a recomponer TODA la página (incluido el WebGL) en cada frame.
+ * Ahora: una sola capa estática del tamaño del viewport, sin blend ni animación.
+ */
 export default function GrainOverlay() {
   return (
     <div
-      className="pointer-events-none fixed z-[9999] opacity-30 mix-blend-overlay"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[9999]"
       style={{
-        top: '-50%',
-        left: '-50%',
-        width: '200%',
-        height: '200%',
+        opacity: 0.045,
         backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-        animation: 'grain 8s steps(10) infinite',
-        willChange: 'transform',
+        backgroundSize: '200px 200px',
       }}
-    >
-      <style>{`
-        @keyframes grain {
-          0%, 100% { transform: translate(0, 0); }
-          10% { transform: translate(-5%, -10%); }
-          20% { transform: translate(-15%, 5%); }
-          30% { transform: translate(7%, -25%); }
-          40% { transform: translate(-5%, 25%); }
-          50% { transform: translate(-15%, 10%); }
-          60% { transform: translate(15%, 0%); }
-          70% { transform: translate(0%, 15%); }
-          80% { transform: translate(3%, 35%); }
-          90% { transform: translate(-10%, 10%); }
-        }
-      `}</style>
-    </div>
+    />
   );
 }

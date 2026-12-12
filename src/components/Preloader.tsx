@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Preloader() {
-  const [progress, setProgress] = useState(0);
-  const [hidden, setHidden] = useState(false);
-  const [unmounted, setUnmounted] = useState(false);
+  // Con movimiento reducido el preloader ni se monta (estado inicial, sin setState en el efecto)
+  const [progress, setProgress] = useState(() => (prefersReducedMotion() ? 100 : 0));
+  const [hidden, setHidden] = useState(prefersReducedMotion);
+  const [unmounted, setUnmounted] = useState(prefersReducedMotion);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      setProgress(100);
-      setHidden(true);
-      setUnmounted(true);
-      return;
-    }
+    if (prefersReducedMotion()) return;
 
     let finished = false;
     const finish = () => {

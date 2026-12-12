@@ -7,9 +7,17 @@ interface HeroProps {
   lenisRef: React.RefObject<Lenis | null>;
 }
 
-export default function Hero({ lenisRef }: HeroProps) {
-  const leftRef = useRef<HTMLDivElement>(null);
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
+export default function Hero({ lenisRef }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const fadeRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+
+  // Entrada del texto
   useEffect(() => {
     const el = leftRef.current;
     if (!el) return;
@@ -25,6 +33,49 @@ export default function Hero({ lenisRef }: HeroProps) {
     };
   }, []);
 
+  // Transición "Zoom 3D al monitor": el hero queda fijo mientras la cámara entra
+  // a la estación y la pantalla se funde a negro para dar paso a "Sobre mí".
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const rect = section.getBoundingClientRect();
+      const span = rect.height - window.innerHeight;
+      const p = span > 0 ? clamp01(-rect.top / span) : 0;
+      progressRef.current = p;
+
+      if (fadeRef.current) {
+        fadeRef.current.style.opacity = clamp01(1 - p * 2.2).toFixed(3);
+        fadeRef.current.style.transform = `translate3d(0, ${(-p * 52).toFixed(1)}px, 0)`;
+      }
+      if (flashRef.current) {
+        const peak = Math.sin(clamp01((p - 0.3) / 0.7) * Math.PI);
+        flashRef.current.style.opacity = (peak * 0.72).toFixed(3);
+      }
+      if (coverRef.current) {
+        coverRef.current.style.opacity = clamp01((p - 0.62) / 0.38).toFixed(3);
+      }
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   const handleExploreProjects = () => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo('#projects', { duration: 1.4 });
@@ -34,68 +85,91 @@ export default function Hero({ lenisRef }: HeroProps) {
   };
 
   return (
-    <section
-      id="hero"
-      className="relative w-full h-screen min-h-[620px] overflow-hidden flex flex-col"
-      style={{
-        background:
-          'radial-gradient(ellipse 64% 64% at 68% 55%, rgba(45, 212, 191, 0.10) 0%, rgba(5, 5, 5, 0) 70%), #050505',
-      }}
-    >
-      {/* Real 3D Workstation (Blender IK .GLB + Three.js + GSAP) */}
-      <HeroWorkstationCanvas />
-
-      {/* Mobile/Tablet top legibility scrim so text never fights the 3D scene */}
+    <section id="hero" ref={sectionRef} className="relative w-full" style={{ height: '190vh' }}>
       <div
-        aria-hidden="true"
-        className="lg:hidden absolute inset-x-0 top-0 h-[44%] pointer-events-none z-[5]"
+        className="sticky top-0 w-full h-svh min-h-[620px] overflow-hidden flex flex-col"
         style={{
           background:
-            'linear-gradient(180deg, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.62) 60%, rgba(5,5,5,0) 100%)',
+            'radial-gradient(ellipse 64% 64% at 68% 55%, rgba(45, 212, 191, 0.10) 0%, rgba(5, 5, 5, 0) 70%), #050505',
         }}
-      />
+      >
+        {/* Real 3D Workstation (Blender IK .GLB + Three.js + GSAP) */}
+        <HeroWorkstationCanvas progressRef={progressRef} />
 
-      {/* Responsive Split Hero Content */}
-      <div className="relative z-[15] flex-1 max-w-[1340px] w-full mx-auto px-4 sm:px-6 lg:px-12 pt-20 sm:pt-24 lg:pt-0 lg:pb-12 flex items-start lg:items-center justify-center lg:justify-start pointer-events-none">
+        {/* Mobile/Tablet top legibility scrim so text never fights the 3D scene */}
         <div
-          ref={leftRef}
-          className="max-w-[520px] lg:max-w-[460px] text-center lg:text-left pointer-events-auto"
-          style={{ opacity: 0 }}
+          aria-hidden="true"
+          className="lg:hidden absolute inset-x-0 top-0 h-[44%] pointer-events-none z-[5]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.62) 60%, rgba(5,5,5,0) 100%)',
+          }}
+        />
+
+        {/* Responsive Split Hero Content */}
+        <div
+          ref={fadeRef}
+          className="relative z-[15] flex-1 max-w-[1340px] w-full mx-auto px-4 sm:px-6 lg:px-12 pt-20 sm:pt-24 lg:pt-0 lg:pb-12 flex items-start lg:items-center justify-center lg:justify-start pointer-events-none"
+          style={{ willChange: 'transform, opacity' }}
         >
-          <p className="font-mono text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[#2DD4BF] mb-2.5 sm:mb-3 lg:mb-4">
-            Full-Stack Developer
-          </p>
-
-          <h1
-            className="font-display font-bold text-white leading-[0.98] mb-4 sm:mb-5 lg:mb-7"
-            style={{
-              fontSize: 'clamp(32px, 5.4vw, 72px)',
-              letterSpacing: '-0.048em',
-            }}
+          <div
+            ref={leftRef}
+            className="max-w-[520px] lg:max-w-[460px] text-center lg:text-left pointer-events-auto"
+            style={{ opacity: 0 }}
           >
-            Alexander <br className="hidden lg:inline" />
-            López
-          </h1>
+            <p className="font-mono text-[10px] sm:text-[11px] lg:text-xs uppercase tracking-[0.14em] text-[#2DD4BF] mb-2.5 sm:mb-3 lg:mb-4">
+              Full-Stack Developer
+            </p>
 
-          <div className="flex items-center justify-center lg:justify-start gap-2.5 sm:gap-3 flex-wrap">
-            <button
-              type="button"
-              onClick={handleExploreProjects}
-              className="h-10 sm:h-[45px] px-4 sm:px-6 rounded-full border-0 bg-[#2DD4BF] text-[#031512] font-sans text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110"
-              style={{ boxShadow: '0 0 32px rgba(45, 212, 191, 0.28)' }}
+            <h1
+              className="font-display font-bold text-white leading-[0.98] mb-4 sm:mb-5 lg:mb-7"
+              style={{
+                fontSize: 'clamp(32px, 5.4vw, 72px)',
+                letterSpacing: '-0.048em',
+              }}
             >
-              Explorar proyectos ↓
-            </button>
+              Alexander <br className="hidden lg:inline" />
+              López
+            </h1>
 
-            <a
-              href="/MiguelLopez_CV.pdf"
-              download="MiguelLopez_CV.pdf"
-              className="h-10 sm:h-[45px] px-4 sm:px-[22px] rounded-full border border-white/15 bg-[#080a0c]/75 backdrop-blur-md text-white/90 font-sans text-xs sm:text-sm font-medium inline-flex items-center gap-2 no-underline transition-colors duration-150 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/10"
-            >
-              Descargar CV
-            </a>
+            <div className="flex items-center justify-center lg:justify-start gap-2.5 sm:gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={handleExploreProjects}
+                className="h-10 sm:h-[45px] px-4 sm:px-6 rounded-full border-0 bg-[#2DD4BF] text-[#031512] font-sans text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110"
+                style={{ boxShadow: '0 0 32px rgba(45, 212, 191, 0.28)' }}
+              >
+                Explorar proyectos ↓
+              </button>
+
+              <a
+                href="/MiguelLopez_CV.pdf"
+                download="MiguelLopez_CV.pdf"
+                className="h-10 sm:h-[45px] px-4 sm:px-[22px] rounded-full border border-white/15 bg-[#080a0c]/75 backdrop-blur-md text-white/90 font-sans text-xs sm:text-sm font-medium inline-flex items-center gap-2 no-underline transition-colors duration-150 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/10"
+              >
+                Descargar CV
+              </a>
+            </div>
           </div>
         </div>
+
+        {/* Zoom transition overlays (solo opacity → compositor) */}
+        <div
+          ref={flashRef}
+          aria-hidden="true"
+          className="absolute inset-0 z-[20] pointer-events-none"
+          style={{
+            opacity: 0,
+            background:
+              'radial-gradient(circle at 60% 48%, rgba(45, 212, 191, 0.28) 0%, rgba(5, 5, 5, 0.92) 62%)',
+          }}
+        />
+        <div
+          ref={coverRef}
+          aria-hidden="true"
+          className="absolute inset-0 z-[25] pointer-events-none bg-[#050505]"
+          style={{ opacity: 0 }}
+        />
       </div>
     </section>
   );
