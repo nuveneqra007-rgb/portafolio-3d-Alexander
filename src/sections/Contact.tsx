@@ -54,6 +54,10 @@ export default function Contact({ lenisRef }: ContactProps) {
       ref={sectionRef}
       className="relative w-full min-h-screen flex items-center overflow-hidden bg-[#050505] py-20 sm:py-24 lg:py-28"
     >
+      <span className="absolute top-7 sm:top-9 left-5 sm:left-8 lg:left-12 z-20 font-plex text-xs uppercase tracking-[0.2em] text-white/55">
+        Contactos
+      </span>
+
       {/* Brillo radial muy sutil en sintonía con el portafolio */}
       <div
         aria-hidden="true"
