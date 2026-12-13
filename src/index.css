@@ -486,9 +486,9 @@
   }
   .about-name { font-size: 19px; }
   .about-loc { margin-top: 4px; font-size: 11.5px; }
-  .about-card--bio { top: auto; bottom: 186px; left: 16px; right: 16px; width: auto; }
+  .about-card--bio { top: auto; bottom: 194px; left: 16px; right: 16px; width: auto; }
   .about-bio { font-size: 11.5px; line-height: 1.55; }
-  .about-card--skills { top: auto; bottom: 60px; left: 16px; right: 16px; width: auto; }
+  .about-card--skills { top: auto; bottom: 68px; left: 16px; right: 16px; width: auto; }
   .about-skills-title { font-size: 15px; margin-bottom: 7px; }
   .about-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 11px; }
   .about-pedestal { bottom: 12px; }
