@@ -144,10 +144,11 @@ export default function Hero({ lenisRef }: HeroProps) {
 
               <a
                 href="/MiguelLopez_CV.pdf"
-                download="MiguelLopez_CV.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="h-10 sm:h-[45px] px-4 sm:px-[22px] rounded-full border border-white/15 bg-[#080a0c]/75 backdrop-blur-md text-white/90 font-sans text-xs sm:text-sm font-medium inline-flex items-center gap-2 no-underline transition-colors duration-150 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/10"
               >
-                Descargar CV
+                Ver / Descargar CV
               </a>
             </div>
           </div>
