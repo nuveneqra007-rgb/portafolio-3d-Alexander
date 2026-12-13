@@ -310,15 +310,6 @@ export default function Projects() {
         {/* Top Section Header + Espiral/Lista Switcher */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#6EE858]">
-                02
-              </span>
-              <span className="h-px w-12 bg-white/20" />
-              <span className="font-mono text-xs uppercase tracking-[0.22em] text-white/55">
-                Proyectos Seleccionados ({String(PROJECTS.length).padStart(2, '0')})
-              </span>
-            </div>
             <h2
               className="font-display font-bold leading-tight text-white"
               style={{ fontSize: 'clamp(2rem, 4.2vw, 3.4rem)', letterSpacing: '-0.03em' }}

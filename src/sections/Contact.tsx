@@ -68,10 +68,6 @@ export default function Contact({ lenisRef }: ContactProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-10 items-center">
           {/* Columna Izquierda: Copy limpio + 4 redes + Volver arriba */}
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
-            <p className="font-plex text-xs sm:text-[13px] uppercase tracking-[0.22em] text-white/60 mb-5">
-              <span className="text-[#2DD4BF] font-medium">04</span> / CONTACTO
-            </p>
-
             <h2
               className="font-display font-bold text-white tracking-[-0.04em] leading-[1.02] mb-5"
               style={{ fontSize: 'clamp(40px, 5.2vw, 72px)' }}

@@ -11,35 +11,37 @@ export default function Navigation({ lenisRef }: NavigationProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY > window.innerHeight * 0.8);
-    };
+    const sectionIds = ['hero', 'about', 'projects', 'contact'] as const;
+    let rafId = 0;
 
-    const observerOptions = {
-      root: null,
-      rootMargin: '-20% 0% -70% 0%',
-      threshold: 0
-    };
+    const updateNavState = () => {
+      rafId = 0;
+      const vh = window.innerHeight;
+      setVisible(window.scrollY > vh * 0.8);
 
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
+      const threshold = vh * 0.4;
+      let current: string = 'hero';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          current = id;
         }
-      });
+      }
+      setActiveSection(current);
     };
 
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-    const sections = ['hero', 'about', 'projects', 'contact'];
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(updateNavState);
+    };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    updateNavState();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
 
@@ -94,7 +96,7 @@ export default function Navigation({ lenisRef }: NavigationProps) {
             aria-label="Go to top"
           >
             <span>ALEXANDER</span>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 text-[9px] font-mono tracking-widest uppercase rounded border text-[#B0E0E6] border-[#B0E0E6]/30 bg-[#B0E0E6]/10">
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 text-[9px] font-mono tracking-widest uppercase rounded border text-[#2DD4BF] border-[#2DD4BF]/30 bg-[#2DD4BF]/10">
               Full-Stack
             </span>
           </button>
@@ -107,15 +109,15 @@ export default function Navigation({ lenisRef }: NavigationProps) {
                 onClick={() => scrollTo(item.id)}
                 className="relative font-body text-xs uppercase tracking-[0.15em] transition-colors duration-300"
                 style={{
-                  color: activeSection === item.id ? '#B0E0E6' : 'rgba(255, 255, 255, 0.5)',
+                  color: activeSection === item.id ? '#2DD4BF' : 'rgba(255, 255, 255, 0.5)',
                 }}
                 aria-current={activeSection === item.id ? 'page' : undefined}
-                  >
+              >
                 {item.label}
                 {activeSection === item.id && (
                   <span
                     className="absolute -bottom-1 left-0 h-px w-full transition-all duration-300"
-                    style={{ backgroundColor: '#B0E0E6' }}
+                    style={{ backgroundColor: '#2DD4BF' }}
                   />
                 )}
               </button>
@@ -132,14 +134,14 @@ export default function Navigation({ lenisRef }: NavigationProps) {
             <span
               className="block w-6 h-[1.5px] transition-all duration-300 origin-center"
               style={{
-                backgroundColor: '#B0E0E6',
+                backgroundColor: '#2DD4BF',
                 transform: mobileOpen ? 'rotate(45deg) translate(2px, 5px)' : 'none',
               }}
             />
             <span
               className="block w-6 h-[1.5px] transition-all duration-300"
               style={{
-                backgroundColor: '#B0E0E6',
+                backgroundColor: '#2DD4BF',
                 opacity: mobileOpen ? 0 : 1,
                 transform: mobileOpen ? 'scaleX(0)' : 'scaleX(1)',
               }}
@@ -147,7 +149,7 @@ export default function Navigation({ lenisRef }: NavigationProps) {
             <span
               className="block w-6 h-[1.5px] transition-all duration-300 origin-center"
               style={{
-                backgroundColor: '#B0E0E6',
+                backgroundColor: '#2DD4BF',
                 transform: mobileOpen ? 'rotate(-45deg) translate(2px, -5px)' : 'none',
               }}
             />
@@ -172,14 +174,15 @@ export default function Navigation({ lenisRef }: NavigationProps) {
           <button
             key={item.id}
             onClick={() => scrollTo(item.id)}
+            aria-current={activeSection === item.id ? 'page' : undefined}
             className="font-display text-2xl font-bold uppercase tracking-[0.2em] transition-all duration-300"
             style={{
-              color: activeSection === item.id ? '#B0E0E6' : 'rgba(255, 255, 255, 0.5)',
+              color: activeSection === item.id ? '#2DD4BF' : 'rgba(255, 255, 255, 0.5)',
               transform: mobileOpen ? 'translateY(0)' : `translateY(${20 + i * 10}px)`,
               transitionDelay: mobileOpen ? `${i * 0.08}s` : '0s',
             }}
           >
-            <span className="font-mono text-xs mr-3" style={{ color: 'rgba(176, 224, 230, 0.3)' }}>
+            <span className="font-mono text-xs mr-3" style={{ color: 'rgba(45, 212, 191, 0.45)' }}>
               0{i + 1}
             </span>
             {item.label}
