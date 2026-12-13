@@ -298,12 +298,20 @@
 .about-pedestal {
   position: absolute;
   left: 50%;
-  bottom: 84px;
+  top: 72%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: none;
+  z-index: 1;
+}
+
+.about-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 2;
 }
 
@@ -473,8 +481,7 @@
   .about-bio { font-size: 11.5px; line-height: 1.55; }
   .about-skills-title { font-size: 16px; margin-bottom: 9px; }
   .about-skills { gap: 6px; font-size: 11px; }
-  .about-pedestal { bottom: 56px; }
-  .about-ring { width: 156px; height: 28px; }
+  .about-ring { width: 164px; height: 30px; }
 }
 
 /* Teléfono: tarjetas compactas a los lados con conector corto + punto luminoso (idéntico a PC) */
@@ -499,9 +506,8 @@
   .about-skills li { gap: 5px; line-height: 1.25; }
   .about-skills li::before { width: 3px; height: 3px; }
 
-  .about-pedestal { bottom: 52px; }
-  .about-ring { width: 126px; height: 22px; }
-  .about-counter { font-size: 12px; padding: 2px 9px; margin-top: 5px; }
+  .about-ring { width: 136px; height: 24px; }
+  .about-counter { font-size: 12px; padding: 2px 9px; margin-top: 6px; }
 }
 
 /* Pantallas bajas (laptops 1366×650, móviles en horizontal) */
@@ -509,5 +515,4 @@
   .about-card--identity { top: 14%; }
   .about-card--bio { top: 50%; }
   .about-card--skills { top: 24%; }
-  .about-pedestal { bottom: 24px; }
 }

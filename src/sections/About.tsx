@@ -150,6 +150,7 @@ function makeDust(count: number): DustSpeck[] {
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pedestalRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -180,6 +181,17 @@ export default function About() {
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dust = makeDust(W < 640 ? 32 : 60);
+
+      // Anclar el aro del piso exactamente debajo de los pies del personaje en TODAS las resoluciones
+      if (pedestalRef.current) {
+        const isMobile = W < 640;
+        const isTablet = W >= 640 && W < 960;
+        const cy = isMobile ? H * 0.45 : H * 0.46;
+        const figH = isMobile ? Math.min(H * 0.42, 340) : isTablet ? Math.min(H * 0.54, 480) : Math.min(H * 0.63, 548);
+        const ringHalfH = isMobile ? 12 : isTablet ? 15 : 18;
+        const feetY = cy + figH * 0.435;
+        pedestalRef.current.style.top = `${Math.round(feetY - ringHalfH)}px`;
+      }
     };
 
     const readProgress = () => {
@@ -321,7 +333,7 @@ export default function About() {
         <div className="about-floor" aria-hidden="true" />
         <canvas ref={canvasRef} className="about-canvas" aria-hidden="true" />
 
-        <div className="about-pedestal" aria-hidden="true">
+        <div ref={pedestalRef} className="about-pedestal" aria-hidden="true">
           <div className="about-ring" />
           <span ref={counterRef} className="about-counter font-plex">
             000
