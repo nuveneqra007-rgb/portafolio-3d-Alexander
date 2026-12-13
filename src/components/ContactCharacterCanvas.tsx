@@ -72,6 +72,44 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     floorBounce.position.set(0, 0.24, 0.42);
     scene.add(floorBounce);
 
+    // Aro 3D real en el piso exactamente debajo de los pies (y = 0.004) para que nunca se desfase
+    const floorGroup = new THREE.Group();
+    floorGroup.position.set(0, 0.004, 0.03);
+    const outerRingGeo = new THREE.RingGeometry(0.46, 0.49, 64);
+    const outerRingMat = new THREE.MeshBasicMaterial({
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+    });
+    const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+    outerRing.rotation.x = -Math.PI / 2;
+    floorGroup.add(outerRing);
+
+    const innerRingGeo = new THREE.RingGeometry(0.35, 0.365, 64);
+    const innerRingMat = new THREE.MeshBasicMaterial({
+      color: 0xe6f7fa,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+    });
+    const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+    innerRing.rotation.x = -Math.PI / 2;
+    floorGroup.add(innerRing);
+
+    const discGeo = new THREE.CircleGeometry(0.47, 48);
+    const discMat = new THREE.MeshBasicMaterial({
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.11,
+      side: THREE.DoubleSide,
+    });
+    const discMesh = new THREE.Mesh(discGeo, discMat);
+    discMesh.rotation.x = -Math.PI / 2;
+    discMesh.position.y = -0.002;
+    floorGroup.add(discMesh);
+    scene.add(floorGroup);
+
     const syncSize = () => {
       const rect = stage.getBoundingClientRect();
       const width = Math.max(1, Math.round(rect.width));
@@ -422,22 +460,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
         }}
       />
 
-      {/* Aro luminoso sutil en el piso debajo de los pies (CSS puro, elipse real) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[6%] left-1/2 -translate-x-1/2 w-[184px] sm:w-[216px] lg:w-[244px] h-[34px] sm:h-[40px] rounded-[50%]"
-        style={{
-          border: '1.5px solid rgba(45, 212, 191, 0.42)',
-          background:
-            'radial-gradient(ellipse at center, rgba(45, 212, 191, 0.22) 0%, rgba(45, 212, 191, 0.06) 52%, transparent 76%)',
-          boxShadow: '0 0 32px rgba(45, 212, 191, 0.22), inset 0 0 18px rgba(45, 212, 191, 0.14)',
-        }}
-      >
-        <div
-          className="absolute inset-[5px_18px] rounded-[50%]"
-          style={{ border: '1px solid rgba(255, 255, 255, 0.22)' }}
-        />
-      </div>
+      {/* Aro 3D ahora renderizado en Three.js exactamente debajo de los pies */}
 
       {/* z z Z flotando sobre la cabeza mientras está en contact-sleep */}
       <div

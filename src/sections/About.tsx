@@ -18,6 +18,7 @@ interface ChalkParticle {
   start: number;
   phase: number;
   drift: number;
+  tint: boolean;
 }
 
 interface DustSpeck {
@@ -127,6 +128,7 @@ function sampleAvatar(img: HTMLImageElement, gridW: number): ChalkParticle[] {
         start: Math.max(0, yNorm * 0.74 + (rand() - 0.5) * 0.06),
         phase: rand() * Math.PI * 2,
         drift: 0.55 + rand() * 1.25,
+        tint: edge > 0.36 || rand() < 0.24,
       });
     }
   }
@@ -230,19 +232,25 @@ export default function About() {
       const figH = isMobile ? Math.min(H * 0.42, 340) : isTablet ? Math.min(H * 0.54, 480) : Math.min(H * 0.63, 548);
       const figW = figH * 0.75;
 
-      for (let i = 0; i < particles.length; i++) {
-        const pt = particles[i];
-        const e = easeOutCubic(clamp01((p - pt.start) / STAGE_DUR));
-        const alpha = pt.a * (0.14 + 0.86 * e);
-        if (alpha < 0.02) continue;
+      // Dibujar en 2 pasadas (blanco frío + acento azul/teal del portafolio) = 0 parseo de color por partícula
+      for (let pass = 0; pass < 2; pass++) {
+        const wantTint = pass === 1;
+        ctx.fillStyle = wantTint ? '#2DD4BF' : '#E6F7FA';
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          if (pt.tint !== wantTint) continue;
+          const e = easeOutCubic(clamp01((p - pt.start) / STAGE_DUR));
+          const alpha = pt.a * (0.14 + 0.86 * e);
+          if (alpha < 0.02) continue;
 
-        const drift = 0.32 + (1 - e) * 7.2;
-        const x = cx + (pt.sx + (pt.nx - pt.sx) * e) * figW + Math.sin(t * pt.drift + pt.phase) * drift;
-        const y = cy + (pt.sy + (pt.ny - pt.sy) * e) * figH + Math.cos(t * pt.drift * 0.85 + pt.phase) * drift;
-        const s = pt.r * (0.62 + 0.38 * e) * (isMobile ? 1.05 : 1.3);
+          const drift = 0.32 + (1 - e) * 7.2;
+          const x = cx + (pt.sx + (pt.nx - pt.sx) * e) * figW + Math.sin(t * pt.drift + pt.phase) * drift;
+          const y = cy + (pt.sy + (pt.ny - pt.sy) * e) * figH + Math.cos(t * pt.drift * 0.85 + pt.phase) * drift;
+          const s = pt.r * (0.62 + 0.38 * e) * (isMobile ? 1.05 : 1.3);
 
-        ctx.globalAlpha = alpha;
-        ctx.fillRect(x - s * 0.5, y - s * 0.5, s, s);
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(x - s * 0.5, y - s * 0.5, s, s);
+        }
       }
       ctx.globalAlpha = 1;
     };

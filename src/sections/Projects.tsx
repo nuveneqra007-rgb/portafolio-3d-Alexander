@@ -85,7 +85,7 @@ export default function Projects() {
             className="font-display font-bold tracking-[-0.04em] leading-[1.02] text-white"
             style={{ fontSize: 'clamp(36px, 4.8vw, 60px)' }}
           >
-            Proyectos seleccionados.
+            Proyectos
           </h2>
 
           <p className="font-plex text-xs sm:text-[13px] text-[#94A3B8] max-w-[440px] leading-relaxed">
