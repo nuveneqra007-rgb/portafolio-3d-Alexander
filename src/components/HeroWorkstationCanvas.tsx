@@ -50,8 +50,8 @@ const INTRO_SWIVEL_BACK_SEC = 0.7;
 const WAVE_CROSSFADE_OUT_SEC = 0.35;
 const IDLE_MOUSE_DURATION_SEC = 3.2;
 const ERROR_ALERT_DURATION_SEC = 0.35;
-const TYPING_KEY_WINDOW_START_SEC = 0.73;
-const TYPING_KEY_WINDOW_END_SEC = 4.13;
+const TYPING_KEY_WINDOW_START_SEC = 0.6;
+const TYPING_KEY_WINDOW_END_SEC = 4.35;
 const TYPING_GREEN_ALERT_SEC = 3.85;
 const TYPING_STOP_DELAY_SEC = 0.38;
 const MOUSE_MOTION_THRESHOLD = 0.0004;
@@ -400,10 +400,10 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     });
 
     const deskMat = new THREE.Mesh(
-      new THREE.BoxGeometry(1.18, 0.006, 0.44),
+      new THREE.BoxGeometry(1.22, 0.006, 0.48),
       new THREE.MeshStandardMaterial({ color: 0x0f1319, roughness: 0.92 })
     );
-    deskMat.position.set(-0.04, 0.698, 0.43);
+    deskMat.position.set(-0.04, 0.698, 0.52);
     world.add(deskMat);
 
     // Main Design Monitor
@@ -462,7 +462,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
 
     // 3D Mechanical Keyboard with Individual Keycaps
     const kb = new THREE.Group();
-    kb.position.set(0.08, 0.706, 0.38);
+    kb.position.set(0.11, 0.703, 0.52);
     world.add(kb);
     kb.add(
       new THREE.Mesh(
@@ -566,7 +566,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
 
     // Independent 3D Ergonomic Mouse
     const heroMouseObj = new THREE.Group();
-    const mouseOrigin = new THREE.Vector3(-0.262, 0.713, 0.375);
+    const mouseOrigin = new THREE.Vector3(-0.235, 0.711, 0.50);
     heroMouseObj.position.copy(mouseOrigin);
     world.add(heroMouseObj);
 
@@ -923,22 +923,22 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
           world.worldToLocal(handLocalPos);
 
           const inMouseZone =
-            handLocalPos.y <= 0.76 &&
-            handLocalPos.x >= -0.38 &&
-            handLocalPos.x <= -0.14 &&
-            handLocalPos.z >= 0.22 &&
-            handLocalPos.z <= 0.48;
+            handLocalPos.y <= 0.80 &&
+            handLocalPos.x >= -0.36 &&
+            handLocalPos.x <= -0.12 &&
+            handLocalPos.z >= 0.30 &&
+            handLocalPos.z <= 0.66;
 
           if (inMouseZone) {
             const prevMouseX = heroMouseObj.position.x;
             const prevMouseZ = heroMouseObj.position.z;
-            const targetX = handLocalPos.x - 0.032;
-            const targetZ = handLocalPos.z + 0.055;
+            const targetX = handLocalPos.x;
+            const targetZ = handLocalPos.z + 0.09;
             const followAlpha = 1 - Math.exp(-18 * dt);
 
             heroMouseObj.position.x += (targetX - heroMouseObj.position.x) * followAlpha;
             heroMouseObj.position.z += (targetZ - heroMouseObj.position.z) * followAlpha;
-            heroMouseObj.position.y = mouseOrigin.y;
+            heroMouseObj.position.y = 0.711;
 
             const motion = Math.hypot(
               heroMouseObj.position.x - prevMouseX,
