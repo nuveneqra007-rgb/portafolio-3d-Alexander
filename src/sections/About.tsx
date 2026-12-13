@@ -222,12 +222,12 @@ export default function About() {
         return;
       }
 
-      // Encuadre por dispositivo: el personaje nunca choca con las tarjetas
+      // Encuadre centrado proporcional: las 3 tarjetas laterales con conector nunca chocan con la figura
       const isMobile = W < 640;
       const isTablet = W >= 640 && W < 960;
       const cx = W * 0.5;
-      const cy = isMobile ? H * 0.37 : isTablet ? H * 0.42 : H * 0.46;
-      const figH = isMobile ? Math.min(H * 0.4, 320) : isTablet ? Math.min(H * 0.52, 460) : Math.min(H * 0.63, 548);
+      const cy = isMobile ? H * 0.45 : H * 0.46;
+      const figH = isMobile ? Math.min(H * 0.42, 340) : isTablet ? Math.min(H * 0.54, 480) : Math.min(H * 0.63, 548);
       const figW = figH * 0.75;
 
       for (let i = 0; i < particles.length; i++) {
