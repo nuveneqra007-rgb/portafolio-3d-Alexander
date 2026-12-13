@@ -92,6 +92,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     renderer.toneMappingExposure = 1.15;
 
     const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050505, 0.072);
     const camera = new THREE.PerspectiveCamera(31, window.innerWidth / window.innerHeight, 0.1, 40);
 
     // Pose base por dispositivo; la pose real se interpola con el scroll en cada frame.
@@ -581,6 +582,193 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     mouseWheel.rotation.z = Math.PI / 2;
     mouseWheel.position.set(0, 0.015, 0.022);
     heroMouseObj.add(mouseWheel);
+
+    // Minimalist Obsidian Studio Diorama (aditivo independiente, cero colisión con la estación)
+    const roomDecor = new THREE.Group();
+    roomDecor.name = 'roomDecor';
+    world.add(roomDecor);
+
+    const matRoomFloor = new THREE.MeshStandardMaterial({
+      color: 0x090c10,
+      roughness: 0.92,
+      metalness: 0.05,
+    });
+    const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), matRoomFloor);
+    roomFloor.rotation.x = -Math.PI / 2;
+    roomFloor.position.set(0, -0.002, 0);
+    roomDecor.add(roomFloor);
+
+    // Alfombra minimalista debajo de la estación con borde perimetral sutil
+    const matRugOuter = new THREE.MeshStandardMaterial({
+      color: 0x10151c,
+      roughness: 0.96,
+      metalness: 0.02,
+    });
+    const matRugInner = new THREE.MeshStandardMaterial({
+      color: 0x0c1016,
+      roughness: 0.96,
+      metalness: 0.02,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    const rugBase = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.004, 1.95), matRugOuter);
+    rugBase.position.set(0.0, 0.002, 0.42);
+    roomDecor.add(rugBase);
+
+    const rugInner = new THREE.Mesh(new THREE.PlaneGeometry(2.58, 1.78), matRugInner);
+    rugInner.rotation.x = -Math.PI / 2;
+    rugInner.position.set(0.0, 0.0044, 0.42);
+    roomDecor.add(rugInner);
+
+    // Pared trasera minimalista (18 cm detrás del escritorio)
+    const matRoomWall = new THREE.MeshStandardMaterial({
+      color: 0x0b0f14,
+      roughness: 0.9,
+      metalness: 0.05,
+    });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.2, 0.06), matRoomWall);
+    backWall.position.set(0.0, 1.6, 1.38);
+    roomDecor.add(backWall);
+
+    // Tira LED ambiental #2DD4BF detrás del escritorio + lavado sutil en pared trasera
+    const matDeskLed = new THREE.MeshBasicMaterial({
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const deskLedStrip = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.016, 0.016), matDeskLed);
+    deskLedStrip.position.set(-0.08, 0.675, 1.21);
+    roomDecor.add(deskLedStrip);
+
+    const wallLedWash = new THREE.PointLight(0x2dd4bf, 0.75, 2.2, 2.0);
+    wallLedWash.position.set(-0.08, 0.74, 1.27);
+    roomDecor.add(wallLedWash);
+
+    // Repisa flotante minimalista arriba de los monitores y la pastilla de notificación
+    const matShelf = new THREE.MeshStandardMaterial({
+      color: 0x1b1f27,
+      roughness: 0.68,
+      metalness: 0.14,
+    });
+    const wallShelf = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.032, 0.18), matShelf);
+    wallShelf.position.set(0.48, 1.82, 1.26);
+    roomDecor.add(wallShelf);
+
+    // Planta geométrica minimalista sobre la repisa
+    const shelfPlant = new THREE.Group();
+    shelfPlant.position.set(0.86, 1.836, 1.26);
+    roomDecor.add(shelfPlant);
+
+    const matShelfPot = new THREE.MeshStandardMaterial({
+      color: 0x1e2530,
+      roughness: 0.72,
+      metalness: 0.12,
+    });
+    const matShelfSoil = new THREE.MeshStandardMaterial({
+      color: 0x0d1217,
+      roughness: 0.95,
+      metalness: 0.0,
+    });
+    const matLeafDark = new THREE.MeshStandardMaterial({
+      color: 0x134e4a,
+      roughness: 0.78,
+      metalness: 0.04,
+    });
+    const matLeafMid = new THREE.MeshStandardMaterial({
+      color: 0x0f766e,
+      roughness: 0.74,
+      metalness: 0.05,
+    });
+
+    const shelfPot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.09, 12), matShelfPot);
+    shelfPot.position.y = 0.045;
+    shelfPlant.add(shelfPot);
+
+    const shelfSoil = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 12), matShelfSoil);
+    shelfSoil.position.y = 0.086;
+    shelfPlant.add(shelfSoil);
+
+    const shelfLeafGeo = new THREE.ConeGeometry(0.024, 0.13, 5);
+    [
+      { x: 0.0, z: 0.0, h: 1.18, rx: 0.06, rz: -0.05, ry: 0.2, mat: matLeafMid },
+      { x: 0.018, z: -0.012, h: 0.96, rx: -0.28, rz: -0.22, ry: 1.4, mat: matLeafDark },
+      { x: -0.018, z: -0.008, h: 1.02, rx: -0.22, rz: 0.26, ry: 2.5, mat: matLeafMid },
+      { x: 0.004, z: 0.018, h: 0.88, rx: 0.3, rz: 0.14, ry: 4.1, mat: matLeafDark },
+    ].forEach((leaf) => {
+      const mesh = new THREE.Mesh(shelfLeafGeo, leaf.mat);
+      mesh.scale.set(1, leaf.h, 0.55);
+      mesh.position.set(leaf.x, 0.088 + 0.055 * leaf.h, leaf.z);
+      mesh.rotation.set(leaf.rx, leaf.ry, leaf.rz);
+      shelfPlant.add(mesh);
+    });
+
+    // Cuadro minimalista oscuro apoyado en la repisa (cara frontal orientada hacia -Z / cámara)
+    const shelfFrameGroup = new THREE.Group();
+    shelfFrameGroup.position.set(0.22, 1.976, 1.31);
+    shelfFrameGroup.rotation.x = 0.06;
+    roomDecor.add(shelfFrameGroup);
+
+    const matFrameBody = new THREE.MeshStandardMaterial({
+      color: 0x161c24,
+      roughness: 0.62,
+      metalness: 0.18,
+    });
+    const matFrameCanvas = new THREE.MeshStandardMaterial({
+      color: 0x0c1117,
+      roughness: 0.88,
+      metalness: 0.04,
+    });
+    const matFrameAccent = new THREE.MeshBasicMaterial({
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.55,
+    });
+
+    const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.018), matFrameBody);
+    shelfFrameGroup.add(frameOuter);
+
+    const frameInner = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.004), matFrameCanvas);
+    frameInner.position.z = -0.0085;
+    shelfFrameGroup.add(frameInner);
+
+    const frameAccentRing = new THREE.Mesh(new THREE.RingGeometry(0.048, 0.056, 32), matFrameAccent);
+    frameAccentRing.rotation.y = Math.PI;
+    frameAccentRing.position.set(0, 0.015, -0.0115);
+    shelfFrameGroup.add(frameAccentRing);
+
+    const frameAccentLine = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.006, 0.002), matFrameAccent);
+    frameAccentLine.position.set(0, -0.065, -0.0115);
+    shelfFrameGroup.add(frameAccentLine);
+
+    // Torre PC minimalista en el piso fuera del paso de la silla
+    const pcTowerGroup = new THREE.Group();
+    pcTowerGroup.position.set(-1.32, 0.0, 0.72);
+    roomDecor.add(pcTowerGroup);
+
+    const matPcCase = new THREE.MeshStandardMaterial({
+      color: 0x12161d,
+      roughness: 0.5,
+      metalness: 0.35,
+    });
+    const matPcTrim = new THREE.MeshStandardMaterial({
+      color: 0x0b0e13,
+      roughness: 0.65,
+      metalness: 0.25,
+    });
+    const matPcLed = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+
+    const pcBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.46, 0.44), matPcCase);
+    pcBody.position.y = 0.23;
+    pcTowerGroup.add(pcBody);
+
+    const pcTopVent = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.006, 0.32), matPcTrim);
+    pcTopVent.position.y = 0.462;
+    pcTowerGroup.add(pcTopVent);
+
+    const pcFrontLed = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.34, 0.008), matPcLed);
+    pcFrontLed.position.set(0.11, 0.23, -0.22);
+    pcTowerGroup.add(pcFrontLed);
 
     // Strict Finite State Machine & GLB Animation Control
     const manager = new THREE.LoadingManager();

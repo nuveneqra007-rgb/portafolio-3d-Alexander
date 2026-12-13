@@ -48,6 +48,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050505, 0.105);
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
     camera.position.set(0, 1.05, 3.65);
     camera.lookAt(0, 0.92, 0);
@@ -109,6 +110,142 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     discMesh.position.y = -0.002;
     floorGroup.add(discMesh);
     scene.add(floorGroup);
+
+    // Entorno nocturno minimalista (diorama aditivo independiente, debajo del aro 3D)
+    const contactRoomDecor = new THREE.Group();
+    contactRoomDecor.name = 'contactRoomDecor';
+    scene.add(contactRoomDecor);
+
+    const matContactFloor = new THREE.MeshStandardMaterial({
+      color: 0x080b0f,
+      roughness: 0.94,
+      metalness: 0.04,
+    });
+    const contactFloor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), matContactFloor);
+    contactFloor.rotation.x = -Math.PI / 2;
+    contactFloor.position.set(0, -0.004, 0);
+    contactRoomDecor.add(contactFloor);
+
+    const matContactWall = new THREE.MeshStandardMaterial({
+      color: 0x0a0e13,
+      roughness: 0.92,
+      metalness: 0.04,
+    });
+    const contactBackWall = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.6), matContactWall);
+    contactBackWall.position.set(0, 1.75, -1.45);
+    contactRoomDecor.add(contactBackWall);
+
+    // Lámpara de pie minimalista a la izquierda trasera (encuadrada dentro del frustum sin recortarse)
+    const floorLamp = new THREE.Group();
+    floorLamp.position.set(-0.74, 0, -0.68);
+    contactRoomDecor.add(floorLamp);
+
+    const matLampMetal = new THREE.MeshStandardMaterial({
+      color: 0x161c24,
+      roughness: 0.45,
+      metalness: 0.55,
+    });
+    const matLampShadeOuter = new THREE.MeshStandardMaterial({
+      color: 0x151a22,
+      roughness: 0.78,
+      metalness: 0.08,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.14,
+      side: THREE.FrontSide,
+    });
+    const matLampShadeInner = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      roughness: 0.65,
+      metalness: 0.0,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.7,
+      side: THREE.BackSide,
+    });
+    const matLampBulb = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      roughness: 0.25,
+      emissive: 0xfde68a,
+      emissiveIntensity: 0.9,
+    });
+
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.02, 20), matLampMetal);
+    lampBase.position.y = 0.01;
+    floorLamp.add(lampBase);
+
+    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.52, 10), matLampMetal);
+    lampStem.position.y = 0.76;
+    floorLamp.add(lampStem);
+
+    const lampShadeGeo = new THREE.CylinderGeometry(0.11, 0.17, 0.24, 20, 1, true);
+    const lampShadeOuter = new THREE.Mesh(lampShadeGeo, matLampShadeOuter);
+    lampShadeOuter.position.y = 1.52;
+    floorLamp.add(lampShadeOuter);
+
+    const lampShadeInner = new THREE.Mesh(lampShadeGeo, matLampShadeInner);
+    lampShadeInner.position.y = 1.52;
+    lampShadeInner.scale.set(0.985, 0.99, 0.985);
+    floorLamp.add(lampShadeInner);
+
+    const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), matLampBulb);
+    lampBulb.position.y = 1.46;
+    floorLamp.add(lampBulb);
+
+    const lampLight = new THREE.PointLight(0xfde68a, 0.85, 3.8, 1.8);
+    lampLight.position.set(-0.74, 1.42, -0.68);
+    contactRoomDecor.add(lampLight);
+
+    // Planta minimalista alta en maceta al fondo derecho
+    const tallPlant = new THREE.Group();
+    tallPlant.position.set(0.74, 0, -0.78);
+    contactRoomDecor.add(tallPlant);
+
+    const matTallPot = new THREE.MeshStandardMaterial({
+      color: 0x1b222c,
+      roughness: 0.72,
+      metalness: 0.12,
+    });
+    const matTallSoil = new THREE.MeshStandardMaterial({
+      color: 0x0c1015,
+      roughness: 0.95,
+      metalness: 0.0,
+    });
+    const matTallLeafA = new THREE.MeshStandardMaterial({
+      color: 0x115e59,
+      roughness: 0.76,
+      metalness: 0.05,
+    });
+    const matTallLeafB = new THREE.MeshStandardMaterial({
+      color: 0x134e4a,
+      roughness: 0.8,
+      metalness: 0.04,
+    });
+
+    const tallPot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.28, 14), matTallPot);
+    tallPot.position.y = 0.14;
+    tallPlant.add(tallPot);
+
+    const tallPotRim = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.134, 0.024, 14), matTallPot);
+    tallPotRim.position.y = 0.275;
+    tallPlant.add(tallPotRim);
+
+    const tallSoil = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.012, 14), matTallSoil);
+    tallSoil.position.y = 0.268;
+    tallPlant.add(tallSoil);
+
+    const tallLeafGeo = new THREE.ConeGeometry(0.052, 0.56, 5);
+    [
+      { x: 0.0, z: 0.0, sy: 1.08, rx: 0.05, rz: -0.04, ry: 0.3, mat: matTallLeafA },
+      { x: 0.045, z: 0.02, sy: 0.92, rx: 0.24, rz: -0.26, ry: 1.2, mat: matTallLeafB },
+      { x: -0.048, z: 0.028, sy: 0.96, rx: 0.22, rz: 0.28, ry: 2.4, mat: matTallLeafA },
+      { x: 0.028, z: -0.045, sy: 0.84, rx: -0.28, rz: -0.18, ry: 3.8, mat: matTallLeafB },
+      { x: -0.032, z: -0.038, sy: 0.78, rx: -0.24, rz: 0.22, ry: 5.1, mat: matTallLeafA },
+    ].forEach((leaf) => {
+      const blade = new THREE.Mesh(tallLeafGeo, leaf.mat);
+      blade.scale.set(1, leaf.sy, 0.42);
+      blade.position.set(leaf.x, 0.26 + 0.24 * leaf.sy, leaf.z);
+      blade.rotation.set(leaf.rx, leaf.ry, leaf.rz);
+      tallPlant.add(blade);
+    });
 
     const syncSize = () => {
       const rect = stage.getBoundingClientRect();
@@ -304,6 +441,22 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
         mixer.update(dt);
       }
 
+      // Transición cálida de la lámpara de pie y luz principal al despertar el personaje
+      const isAwake = charState === 'waving' || charState === 'awake';
+      const lightAlpha = 1 - Math.exp(-3.2 * dt);
+      lampLight.intensity = THREE.MathUtils.lerp(lampLight.intensity, isAwake ? 1.45 : 0.85, lightAlpha);
+      keyLight.intensity = THREE.MathUtils.lerp(keyLight.intensity, isAwake ? 2.45 : 2.25, lightAlpha);
+      matLampShadeInner.emissiveIntensity = THREE.MathUtils.lerp(
+        matLampShadeInner.emissiveIntensity,
+        isAwake ? 1.05 : 0.7,
+        lightAlpha
+      );
+      matLampShadeOuter.emissiveIntensity = THREE.MathUtils.lerp(
+        matLampShadeOuter.emissiveIntensity,
+        isAwake ? 0.24 : 0.14,
+        lightAlpha
+      );
+
       renderer.render(scene, camera);
       scheduleNextFrame();
     };
@@ -493,6 +646,16 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
         ref={canvasRef}
         aria-label="Personaje 3D de Alexander saludando"
         className="relative z-10 w-full h-full block"
+      />
+
+      {/* Fundido perimetral hacia #050505 para integrar el diorama sin borde rectangular */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[15]"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 68% at 50% 52%, rgba(5,5,5,0) 54%, rgba(5,5,5,0.68) 82%, #050505 100%)',
+        }}
       />
     </div>
   );
