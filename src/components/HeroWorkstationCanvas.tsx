@@ -1,7 +1,16 @@
 import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import gsap from 'gsap';
+
+type HeroState =
+  | 'INTRO_SWIVEL_OUT'
+  | 'INTRO_WAVE'
+  | 'INTRO_SWIVEL_BACK'
+  | 'IDLE_MOUSE'
+  | 'ERROR_ALERT'
+  | 'TYPING_FIX';
 
 const NOTIF_MSGS = [
   {
@@ -26,14 +35,43 @@ const NOTIF_MSGS = [
 
 interface HeroWorkstationCanvasProps {
   /** Progreso 0..1 del scroll del hero (transición "Zoom 3D al monitor"). */
-  progressRef: React.RefObject<number>;
+  progressRef: RefObject<number>;
 }
 
 // Pose final de la cámara al terminar el zoom hacia el monitor (coordenadas de escena).
 const ZOOM_END_POS = new THREE.Vector3(0.42, 1.38, 1.45);
 const ZOOM_END_LOOK = new THREE.Vector3(0.45, 1.12, 0.12);
 
+// Constantes de la máquina de estados y sincronización de monitores.
+const INITIAL_IDLE_HOLD_SEC = 0.45;
+const INTRO_SWIVEL_ANGLE_RAD = -2.24;
+const INTRO_SWIVEL_OUT_SEC = 0.65;
+const INTRO_SWIVEL_BACK_SEC = 0.7;
+const WAVE_CROSSFADE_OUT_SEC = 0.35;
+const IDLE_MOUSE_DURATION_SEC = 3.2;
+const ERROR_ALERT_DURATION_SEC = 0.35;
+const TYPING_KEY_WINDOW_START_SEC = 0.73;
+const TYPING_KEY_WINDOW_END_SEC = 4.13;
+const TYPING_GREEN_ALERT_SEC = 3.85;
+const TYPING_STOP_DELAY_SEC = 0.38;
+const MOUSE_MOTION_THRESHOLD = 0.0004;
+
 const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+const detectSoftwareWebGL = (): boolean => {
+  try {
+    const probeCanvas = document.createElement('canvas');
+    const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+    if (!gl) return true;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) ?? '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return false;
+  }
+};
 
 export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,12 +80,14 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isSoftwareGl = detectSoftwareWebGL();
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !isSoftwareGl,
       alpha: true,
       powerPreference: 'high-performance',
     });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
@@ -89,7 +129,9 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       }
       applyCameraProgress(progressRef.current ?? 0);
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 640 ? 1.35 : 1.5));
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, w < 640 ? 1.35 : 1.5)
+      );
       renderer.setSize(w, h);
     };
     updateCamera();
@@ -112,7 +154,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     scene.add(rimLight);
 
     // Live CanvasTextures
-    const uiState = { cursorX: 280, cursorY: 165, cardX: 244, cardY: 152, guides: 0, codeScroll: 0 };
+    const uiState = { cursorX: 285, cursorY: 172, cardX: 244, cardY: 152, guides: 0, codeScroll: 0 };
     const notifState = { visible: false, done: false, alpha: 0, msgIdx: 0 };
 
     const uiCanvas = document.createElement('canvas');
@@ -141,10 +183,12 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       }
       uctx.fillStyle = '#10161d';
       uctx.fillRect(410, 26, 102, 284);
-      ['#2DD4BF', '#0F766E', '#E2E8F0', '#94A3B8', '#1E293B', '#38BDF8', '#818CF8', '#050505'].forEach((c, i) => {
-        uctx.fillStyle = c;
-        uctx.fillRect(424 + (i % 4) * 19, 44 + Math.floor(i / 4) * 20, 14, 14);
-      });
+      ['#2DD4BF', '#0F766E', '#E2E8F0', '#94A3B8', '#1E293B', '#38BDF8', '#818CF8', '#050505'].forEach(
+        (c, i) => {
+          uctx.fillStyle = c;
+          uctx.fillRect(424 + (i % 4) * 19, 44 + Math.floor(i / 4) * 20, 14, 14);
+        }
+      );
       uctx.strokeStyle = 'rgba(255,255,255,0.14)';
       uctx.lineWidth = 1;
       uctx.strokeRect(58, 46, 330, 232);
@@ -213,6 +257,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     const cctx = codeCanvas.getContext('2d')!;
     const codeTexture = new THREE.CanvasTexture(codeCanvas);
     codeTexture.colorSpace = THREE.SRGBColorSpace;
+
     const CODE_LINES = Array.from({ length: 36 }, (_, i) => ({
       indent: [0, 1, 2, 2, 3, 2, 1, 0, 1, 2][i % 10] * 16,
       segs: [
@@ -322,6 +367,9 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       pctx.fillText(notifState.done ? cur.okSub : cur.sub, 70, 73);
       pillTexture.needsUpdate = true;
     };
+
+    drawDesignMonitor();
+    drawCodeMonitor();
     drawNotifPill();
 
     // Unified Workstation
@@ -344,8 +392,9 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     deskTop.position.set(-0.08, 0.6725, 0.72);
     world.add(deskTop);
 
+    const legGeo = new THREE.BoxGeometry(0.06, 0.67, 0.82);
     [-1.12, 0.96].forEach((lx) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.67, 0.82), matMetal);
+      const leg = new THREE.Mesh(legGeo, matMetal);
       leg.position.set(lx, 0.335, 0.72);
       world.add(leg);
     });
@@ -363,7 +412,10 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     mon1.rotation.y = Math.PI + 0.16;
     world.add(mon1);
     mon1.add(new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.62, 0.045), matMetal));
-    const mon1Scr = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.56), new THREE.MeshBasicMaterial({ map: uiTexture }));
+    const mon1Scr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.96, 0.56),
+      new THREE.MeshBasicMaterial({ map: uiTexture })
+    );
     mon1Scr.position.z = 0.025;
     mon1.add(mon1Scr);
     const mon1Stand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.34, 0.042), matMetal);
@@ -379,7 +431,10 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     mon2.rotation.y = Math.PI - 0.46;
     world.add(mon2);
     mon2.add(new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.56, 0.042), matMetal));
-    const mon2Scr = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.50), new THREE.MeshBasicMaterial({ map: codeTexture }));
+    const mon2Scr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.65, 0.50),
+      new THREE.MeshBasicMaterial({ map: codeTexture })
+    );
     mon2Scr.position.z = 0.024;
     mon2.add(mon2Scr);
     const mon2Stand = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.31, 0.04), matMetal);
@@ -389,7 +444,12 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     mon2Base.position.set(0, -0.45, 0.01);
     mon2.add(mon2Base);
 
-    const notifMat = new THREE.MeshBasicMaterial({ map: pillTexture, transparent: true, opacity: 0, depthTest: false });
+    const notifMat = new THREE.MeshBasicMaterial({
+      map: pillTexture,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+    });
     const notifMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.176), notifMat);
     notifMesh.position.set(0.0, 0.42, 0.06);
     notifMesh.scale.set(0.001, 0.001, 0.001);
@@ -478,25 +538,33 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     band.position.x = 0.08;
     book.add(band);
 
-    // Static Ergonomic Chair
-    const chair = new THREE.Group();
-    chair.position.set(0.0, 0.0, -0.04);
-    world.add(chair);
+    // 2-Piece Ergonomic Swivel Chair: fixed base + rotating upper assembly (seat + backrest + GLB)
+    const chairBase = new THREE.Group();
+    chairBase.position.set(0.0, 0.0, -0.04);
+    world.add(chairBase);
+
+    const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.42, 12), matMetal);
+    cStem.position.set(0, 0.21, 0.01);
+    chairBase.add(cStem);
+
+    const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.035, 16), matMetal);
+    cBase.position.set(0, 0.02, 0.01);
+    chairBase.add(cBase);
+
+    const chairSwivel = new THREE.Group();
+    chairSwivel.position.set(0.0, 0.0, -0.04);
+    world.add(chairSwivel);
+
     const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.46), matMetal);
     cSeat.position.set(0, 0.44, 0.02);
-    chair.add(cSeat);
+    chairSwivel.add(cSeat);
+
     const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.66, 0.065), matMetal);
     cBack.position.set(0, 0.80, -0.19);
     cBack.rotation.x = -0.08;
-    chair.add(cBack);
-    const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.42, 12), matMetal);
-    cStem.position.set(0, 0.21, 0.01);
-    chair.add(cStem);
-    const cBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.035, 16), matMetal);
-    cBase.position.set(0, 0.02, 0.01);
-    chair.add(cBase);
+    chairSwivel.add(cBack);
 
-    // Independent 3D Ergonomic Mouse (David Heckhoff mouse.ts grab/release architecture)
+    // Independent 3D Ergonomic Mouse
     const heroMouseObj = new THREE.Group();
     const mouseOrigin = new THREE.Vector3(-0.262, 0.713, 0.375);
     heroMouseObj.position.copy(mouseOrigin);
@@ -514,7 +582,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     mouseWheel.position.set(0, 0.015, 0.022);
     heroMouseObj.add(mouseWheel);
 
-    // Load Baked Blender IK GLB
+    // Strict Finite State Machine & GLB Animation Control
     const manager = new THREE.LoadingManager();
     manager.onProgress = (_u, l, t) => {
       const pct = Math.min(100, Math.round((l / Math.max(1, t)) * 100));
@@ -525,19 +593,95 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     };
 
     const loader = new GLTFLoader(manager);
+    let modelRoot: THREE.Object3D | null = null;
     let mixer: THREE.AnimationMixer | null = null;
     let rightHandBone: THREE.Object3D | null = null;
     let idleAction: THREE.AnimationAction | null = null;
     let typingAction: THREE.AnimationAction | null = null;
-    let isTyping = false;
-    let notifPending = false;
-    let stateTimer = 0;
-    let disposed = false;
-    const delayedCalls: gsap.core.Tween[] = [];
+    let waveAction: THREE.AnimationAction | null = null;
 
-    const triggerCodeNotification = () => {
-      if (!idleAction || !typingAction || isTyping || notifPending || disposed) return;
-      notifPending = true;
+    let heroState: HeroState = 'IDLE_MOUSE';
+    let introStarted = false;
+    let stateTimer = 0;
+    let glbLoaded = false;
+    let disposed = false;
+
+    const delayedCalls = new Set<gsap.core.Tween>();
+
+    const setHeroState = (next: HeroState) => {
+      heroState = next;
+      stateTimer = 0;
+      canvas.dataset.heroState = next;
+    };
+    canvas.dataset.heroState = heroState;
+
+    const scheduleDelay = (delaySec: number, callback: () => void) => {
+      const call = gsap.delayedCall(delaySec, () => {
+        delayedCalls.delete(call);
+        if (!disposed) callback();
+      });
+      delayedCalls.add(call);
+      return call;
+    };
+
+    const enterIntroWave = () => {
+      if (disposed || !idleAction || !waveAction) return;
+      setHeroState('INTRO_WAVE');
+      waveAction.enabled = true;
+      waveAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+      idleAction.crossFadeTo(waveAction, 0.3, false);
+    };
+
+    const enterIntroSwivelBack = () => {
+      if (disposed || !idleAction || !waveAction) return;
+      setHeroState('INTRO_SWIVEL_BACK');
+
+      idleAction.enabled = true;
+      idleAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+      waveAction.crossFadeTo(idleAction, WAVE_CROSSFADE_OUT_SEC, false);
+
+      scheduleDelay(WAVE_CROSSFADE_OUT_SEC, () => {
+        if (waveAction && heroState !== 'INTRO_WAVE') {
+          waveAction.stop();
+        }
+      });
+
+      gsap.killTweensOf(chairSwivel.rotation);
+      gsap.to(chairSwivel.rotation, {
+        y: 0,
+        duration: INTRO_SWIVEL_BACK_SEC,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          if (!disposed && heroState === 'INTRO_SWIVEL_BACK') {
+            setHeroState('IDLE_MOUSE');
+          }
+        },
+      });
+    };
+
+    const enterIntroSwivelOut = () => {
+      if (disposed || !idleAction || !waveAction) return;
+      introStarted = true;
+      setHeroState('INTRO_SWIVEL_OUT');
+      heroMouseObj.position.copy(mouseOrigin);
+
+      gsap.killTweensOf(chairSwivel.rotation);
+      gsap.to(chairSwivel.rotation, {
+        y: INTRO_SWIVEL_ANGLE_RAD,
+        duration: INTRO_SWIVEL_OUT_SEC,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          if (!disposed && heroState === 'INTRO_SWIVEL_OUT') {
+            enterIntroWave();
+          }
+        },
+      });
+    };
+
+    const enterErrorAlert = () => {
+      if (disposed || !idleAction || !typingAction || heroState !== 'IDLE_MOUSE') return;
+      setHeroState('ERROR_ALERT');
+
       notifState.done = false;
       notifState.visible = true;
       drawNotifPill();
@@ -545,56 +689,79 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       gsap.killTweensOf([notifMesh.scale, notifMat, notifState, alertLight]);
       alertLight.color.setHex(0xef4444);
       gsap.to(alertLight, { intensity: 2.2, duration: 0.3, ease: 'power2.out' });
-      gsap.to(notifMesh.scale, { x: 1, y: 1, z: 1, duration: 0.38, ease: 'back.out(1.7)' });
+      gsap.to(notifMesh.scale, { x: 1, y: 1, z: 1, duration: 0.35, ease: 'back.out(1.7)' });
       gsap.to(notifMat, { opacity: 1, duration: 0.28 });
       gsap.to(notifState, { alpha: 1, duration: 0.25 });
+    };
 
-      delayedCalls.push(
-        gsap.delayedCall(0.32, () => {
-          if (disposed || !typingAction || !idleAction) return;
-          isTyping = true;
-          notifPending = false;
-          typingAction.reset().play();
-          idleAction.crossFadeTo(typingAction, 0.3, false);
-        })
-      );
+    const enterTypingFix = () => {
+      if (disposed || !idleAction || !typingAction || heroState !== 'ERROR_ALERT') return;
+      setHeroState('TYPING_FIX');
+      typingAction.enabled = true;
+      typingAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+      idleAction.crossFadeTo(typingAction, 0.3, false);
+    };
 
-      delayedCalls.push(
-        gsap.delayedCall(3.85, () => {
-          if (disposed) return;
-          notifState.done = true;
-          drawNotifPill();
-          alertLight.color.setHex(0x10b981);
-          gsap.fromTo(
-            notifMesh.scale,
-            { x: 0.94, y: 0.94, z: 0.94 },
-            { x: 1.03, y: 1.03, z: 1.03, duration: 0.25, ease: 'back.out(2)' }
-          );
-          gsap.to(alertLight, { intensity: 2.4, duration: 0.25 });
-        })
+    const triggerGreenSuccessAlert = () => {
+      if (disposed || notifState.done) return;
+      notifState.done = true;
+      drawNotifPill();
+      alertLight.color.setHex(0x10b981);
+      gsap.killTweensOf([notifMesh.scale, alertLight]);
+      gsap.fromTo(
+        notifMesh.scale,
+        { x: 0.94, y: 0.94, z: 0.94 },
+        { x: 1.03, y: 1.03, z: 1.03, duration: 0.25, ease: 'back.out(2)' }
       );
+      gsap.to(alertLight, { intensity: 2.4, duration: 0.25 });
+    };
 
-      delayedCalls.push(
-        gsap.delayedCall(5.05, () => {
-          if (disposed) return;
-          gsap.to(alertLight, { intensity: 0, duration: 0.35 });
-          gsap.to(notifMesh.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.32, ease: 'power2.in' });
-          gsap.to(notifMat, { opacity: 0, duration: 0.3 });
-          gsap.to(notifState, {
-            alpha: 0,
-            duration: 0.28,
-            onComplete: () => {
-              notifState.visible = false;
-              notifState.msgIdx = (notifState.msgIdx + 1) % NOTIF_MSGS.length;
-            },
-          });
-        })
-      );
+    const fadeOutNotifAlert = () => {
+      gsap.killTweensOf([notifMesh.scale, notifMat, notifState, alertLight]);
+      gsap.to(alertLight, { intensity: 0, duration: 0.35 });
+      gsap.to(notifMesh.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.32, ease: 'power2.in' });
+      gsap.to(notifMat, { opacity: 0, duration: 0.3 });
+      gsap.to(notifState, {
+        alpha: 0,
+        duration: 0.28,
+        onComplete: () => {
+          notifState.visible = false;
+          notifState.msgIdx = (notifState.msgIdx + 1) % NOTIF_MSGS.length;
+        },
+      });
+    };
+
+    const onMixerFinished = (e: { action: THREE.AnimationAction }) => {
+      if (disposed) return;
+
+      if (e.action === waveAction && heroState === 'INTRO_WAVE') {
+        enterIntroSwivelBack();
+        return;
+      }
+
+      if (e.action === typingAction && heroState === 'TYPING_FIX' && idleAction) {
+        setHeroState('IDLE_MOUSE');
+        idleAction.enabled = true;
+        idleAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+        typingAction.crossFadeTo(idleAction, 0.35, false);
+
+        scheduleDelay(TYPING_STOP_DELAY_SEC, () => {
+          if (typingAction && heroState !== 'TYPING_FIX') {
+            typingAction.stop();
+          }
+        });
+
+        fadeOutNotifAlert();
+      }
     };
 
     loader.load('/models/alexander_station.glb', (gltf) => {
       if (disposed) return;
+
       const root = gltf.scene;
+      modelRoot = root;
+      root.position.set(0, 0, 0.04);
+
       root.traverse((obj) => {
         if (
           (obj as THREE.Bone).isBone &&
@@ -609,11 +776,13 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
           }
         }
       });
-      world.add(root);
+
+      chairSwivel.add(root);
 
       mixer = new THREE.AnimationMixer(root);
-      const idleClip = gltf.animations.find((c) => c.name === 'desktop-idle') || gltf.animations[0];
-      const typeClip = gltf.animations.find((c) => c.name === 'typing-burst') || gltf.animations[1];
+      const idleClip = gltf.animations.find((c) => c.name === 'desktop-idle') ?? gltf.animations[0];
+      const typeClip = gltf.animations.find((c) => c.name === 'typing-burst') ?? gltf.animations[1];
+      const waveClip = gltf.animations.find((c) => c.name === 'intro-wave') ?? gltf.animations[2];
 
       if (idleClip) {
         idleAction = mixer.clipAction(idleClip);
@@ -625,15 +794,17 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
         typingAction.setLoop(THREE.LoopOnce, 1);
         typingAction.clampWhenFinished = true;
       }
+      if (waveClip) {
+        waveAction = mixer.clipAction(waveClip);
+        waveAction.setLoop(THREE.LoopOnce, 1);
+        waveAction.clampWhenFinished = true;
+      } else {
+        introStarted = true;
+      }
 
-      mixer.addEventListener('finished', (e) => {
-        if (e.action === typingAction && idleAction) {
-          isTyping = false;
-          stateTimer = 0;
-          idleAction.reset().play();
-          typingAction.crossFadeTo(idleAction, 0.35, false);
-        }
-      });
+      mixer.addEventListener('finished', onMixerFinished);
+      glbLoaded = true;
+      setHeroState('IDLE_MOUSE');
     });
 
     // Performance: pause rendering when tab hidden OR scrolled out of Hero viewport
@@ -652,86 +823,246 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     );
     observer.observe(canvas);
 
-    const clock = new THREE.Clock();
     const handLocalPos = new THREE.Vector3();
+    let lastFrameMs = performance.now();
     let rafId = 0;
+    let swTimerId = 0;
+    let prevNotifAlpha = -1;
+    let prevNotifDone = notifState.done;
+
+    const scheduleNextFrame = () => {
+      if (disposed) return;
+      if (!isSoftwareGl) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      const sync = typeof gl.fenceSync === 'function' ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+      gl.flush();
+      const poll = () => {
+        if (disposed) {
+          if (sync) gl.deleteSync(sync);
+          return;
+        }
+        const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
+        if (status === gl.UNSIGNALED) {
+          swTimerId = window.setTimeout(poll, 5);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          swTimerId = window.setTimeout(() => animate(performance.now()), 80);
+        }
+      };
+      swTimerId = window.setTimeout(poll, 5);
+    };
 
     const animate = (t: number) => {
-      rafId = requestAnimationFrame(animate);
+      if (disposed) return;
+
       const scrollP = progressRef.current ?? 0;
       // Escena tapada por completo al final del zoom: no gastar GPU.
       if (!tabVisible || !inViewport || scrollP >= 0.995) {
-        clock.getDelta();
+        lastFrameMs = t;
+        if (isSoftwareGl) {
+          swTimerId = window.setTimeout(() => animate(performance.now()), 120);
+        } else {
+          rafId = requestAnimationFrame(animate);
+        }
         return;
       }
-      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const rawDt = Math.max(0, (t - lastFrameMs) * 0.001);
+      lastFrameMs = t;
+      const dt = Math.min(rawDt, isSoftwareGl ? 0.16 : 0.05);
       applyCameraProgress(scrollP);
       if (mixer) mixer.update(dt);
 
-      if (!isTyping && !notifPending && idleAction && typingAction) {
-        stateTimer += dt;
-        if (stateTimer >= 3.2) {
-          stateTimer = 0;
-          triggerCodeNotification();
+      // State-machine time transitions
+      if (glbLoaded) {
+        if (heroState === 'IDLE_MOUSE') {
+          stateTimer += dt;
+          if (!introStarted) {
+            if (stateTimer >= INITIAL_IDLE_HOLD_SEC) {
+              enterIntroSwivelOut();
+            }
+          } else if (stateTimer >= IDLE_MOUSE_DURATION_SEC) {
+            enterErrorAlert();
+          }
+        } else if (heroState === 'ERROR_ALERT') {
+          stateTimer += dt;
+          if (stateTimer >= ERROR_ALERT_DURATION_SEC) {
+            enterTypingFix();
+          }
+        } else if (heroState === 'TYPING_FIX' && typingAction) {
+          if (!notifState.done && typingAction.time >= TYPING_GREEN_ALERT_SEC) {
+            triggerGreenSuccessAlert();
+          }
         }
       }
 
-      let isHoldingMouse = false;
-      if (rightHandBone) {
-        rightHandBone.getWorldPosition(handLocalPos);
-        world.worldToLocal(handLocalPos);
+      // Golden Rule: zero phantom motion on monitors
+      let designDirty = false;
+      let codeDirty = false;
+
+      if (
+        heroState === 'INTRO_SWIVEL_OUT' ||
+        heroState === 'INTRO_WAVE' ||
+        heroState === 'INTRO_SWIVEL_BACK'
+      ) {
+        heroMouseObj.position.copy(mouseOrigin);
+        if (uiState.guides > 0) {
+          uiState.guides *= Math.exp(-10 * dt);
+          if (uiState.guides < 0.005) uiState.guides = 0;
+          designDirty = true;
+        }
+      } else if (heroState === 'IDLE_MOUSE') {
+        let mouseMovedThisFrame = false;
+
+        if (rightHandBone) {
+          world.updateMatrixWorld(true);
+          rightHandBone.getWorldPosition(handLocalPos);
+          world.worldToLocal(handLocalPos);
+
+          const inMouseZone =
+            handLocalPos.y <= 0.76 &&
+            handLocalPos.x >= -0.38 &&
+            handLocalPos.x <= -0.14 &&
+            handLocalPos.z >= 0.22 &&
+            handLocalPos.z <= 0.48;
+
+          if (inMouseZone) {
+            const prevMouseX = heroMouseObj.position.x;
+            const prevMouseZ = heroMouseObj.position.z;
+            const targetX = handLocalPos.x - 0.032;
+            const targetZ = handLocalPos.z + 0.055;
+            const followAlpha = 1 - Math.exp(-18 * dt);
+
+            heroMouseObj.position.x += (targetX - heroMouseObj.position.x) * followAlpha;
+            heroMouseObj.position.z += (targetZ - heroMouseObj.position.z) * followAlpha;
+            heroMouseObj.position.y = mouseOrigin.y;
+
+            const motion = Math.hypot(
+              heroMouseObj.position.x - prevMouseX,
+              heroMouseObj.position.z - prevMouseZ
+            );
+
+            if (motion > MOUSE_MOTION_THRESHOLD) {
+              mouseMovedThisFrame = true;
+              const dx = heroMouseObj.position.x - mouseOrigin.x;
+              const dz = heroMouseObj.position.z - mouseOrigin.z;
+              const targetCursorX = THREE.MathUtils.clamp(285 - dx * 950, 72, 372);
+              const targetCursorY = THREE.MathUtils.clamp(172 + dz * 950, 56, 260);
+              const targetCardX = THREE.MathUtils.clamp(244 - dx * 420, 170, 268);
+              const targetCardY = THREE.MathUtils.clamp(152 + dz * 420, 118, 184);
+              const cursorAlpha = 1 - Math.exp(-14 * dt);
+              const cardAlpha = 1 - Math.exp(-11 * dt);
+
+              uiState.cursorX += (targetCursorX - uiState.cursorX) * cursorAlpha;
+              uiState.cursorY += (targetCursorY - uiState.cursorY) * cursorAlpha;
+              uiState.cardX += (targetCardX - uiState.cardX) * cardAlpha;
+              uiState.cardY += (targetCardY - uiState.cardY) * cardAlpha;
+              uiState.guides +=
+                (Math.min(1, Math.hypot(dx, dz) * 26) - uiState.guides) * (1 - Math.exp(-10 * dt));
+              designDirty = true;
+            }
+          }
+        }
+
+        if (!mouseMovedThisFrame && uiState.guides > 0) {
+          uiState.guides *= Math.exp(-8 * dt);
+          if (uiState.guides < 0.005) uiState.guides = 0;
+          designDirty = true;
+        }
+      } else if (heroState === 'TYPING_FIX') {
+        if (uiState.guides > 0) {
+          uiState.guides *= Math.exp(-10 * dt);
+          if (uiState.guides < 0.005) uiState.guides = 0;
+          designDirty = true;
+        }
 
         if (
-          handLocalPos.y <= 0.774 &&
-          handLocalPos.x >= -0.38 &&
-          handLocalPos.x <= -0.15 &&
-          handLocalPos.z >= 0.24 &&
-          handLocalPos.z <= 0.48
+          typingAction &&
+          typingAction.time >= TYPING_KEY_WINDOW_START_SEC &&
+          typingAction.time <= TYPING_KEY_WINDOW_END_SEC
         ) {
-          isHoldingMouse = true;
-          const targetX = handLocalPos.x - 0.032;
-          const targetZ = handLocalPos.z + 0.055;
-          heroMouseObj.position.x += (targetX - heroMouseObj.position.x) * 0.35;
-          heroMouseObj.position.z += (targetZ - heroMouseObj.position.z) * 0.35;
-          heroMouseObj.position.y = 0.713;
+          uiState.codeScroll = (uiState.codeScroll + dt * 36) % 190;
+          codeDirty = true;
+        }
+      } else if (heroState === 'ERROR_ALERT') {
+        if (uiState.guides > 0) {
+          uiState.guides *= Math.exp(-10 * dt);
+          if (uiState.guides < 0.005) uiState.guides = 0;
+          designDirty = true;
         }
       }
 
-      if (isHoldingMouse) {
-        const dx = heroMouseObj.position.x - mouseOrigin.x;
-        const dz = heroMouseObj.position.z - mouseOrigin.z;
-        const motion = Math.hypot(dx, dz);
-        uiState.cursorX += (285 - dx * 950 - uiState.cursorX) * 0.22;
-        uiState.cursorY += (172 + dz * 950 - uiState.cursorY) * 0.22;
-        uiState.cardX += (244 - dx * 420 - uiState.cardX) * 0.18;
-        uiState.cardY += (152 + dz * 420 - uiState.cardY) * 0.18;
-        uiState.guides += (Math.min(1, motion * 26) - uiState.guides) * 0.15;
-      } else {
-        uiState.guides *= 0.9;
-      }
-
-      if (isTyping) {
-        uiState.codeScroll = (uiState.codeScroll + dt * 36) % 190;
+      if (
+        notifState.alpha !== prevNotifAlpha ||
+        notifState.done !== prevNotifDone ||
+        (notifState.visible && notifState.alpha > 0.02)
+      ) {
+        prevNotifAlpha = notifState.alpha;
+        prevNotifDone = notifState.done;
+        codeDirty = true;
       }
 
       tealLight.intensity = 5.4 + Math.sin(t * 0.0022) * 0.4;
-      drawDesignMonitor();
-      drawCodeMonitor();
+      if (designDirty) drawDesignMonitor();
+      if (codeDirty) drawCodeMonitor();
+
       renderer.render(scene, camera);
+      scheduleNextFrame();
     };
+
     rafId = requestAnimationFrame(animate);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      window.clearTimeout(swTimerId);
+
       delayedCalls.forEach((c) => c.kill());
-      gsap.killTweensOf([notifMesh.scale, notifMat, notifState, alertLight]);
+      delayedCalls.clear();
+      gsap.killTweensOf([chairSwivel.rotation, notifMesh.scale, notifMat, notifState, alertLight]);
+
+      if (mixer) {
+        mixer.removeEventListener('finished', onMixerFinished);
+        mixer.stopAllAction();
+        if (modelRoot) {
+          mixer.uncacheRoot(modelRoot);
+        }
+      }
+
       window.removeEventListener('resize', updateCamera);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer.disconnect();
-      uiTexture.dispose();
-      codeTexture.dispose();
-      pillTexture.dispose();
+
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      const textures = new Set<THREE.Texture>([uiTexture, codeTexture, pillTexture]);
+
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry) {
+          geometries.add(mesh.geometry);
+        }
+        if (mesh.material) {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mats.forEach((mat) => {
+            materials.add(mat);
+            const stdMat = mat as THREE.MeshStandardMaterial;
+            if (stdMat.map) textures.add(stdMat.map);
+            if (stdMat.normalMap) textures.add(stdMat.normalMap);
+            if (stdMat.roughnessMap) textures.add(stdMat.roughnessMap);
+            if (stdMat.metalnessMap) textures.add(stdMat.metalnessMap);
+            if (stdMat.emissiveMap) textures.add(stdMat.emissiveMap);
+            if (stdMat.aoMap) textures.add(stdMat.aoMap);
+          });
+        }
+      });
+
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+      textures.forEach((tex) => tex.dispose());
       renderer.dispose();
     };
   }, [progressRef]);
