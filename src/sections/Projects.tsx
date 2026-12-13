@@ -33,16 +33,6 @@ const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/nuveneqra007-rgb/secscanner0.1',
   },
   {
-    title: 'Apex Motors',
-    category: 'Dealer SaaS · Storefront Estático',
-    description:
-      'Plataforma comercial estática para concesionarios: Hero con Doble Órbita Contra-Rotatoria, fondo WebGL1 Silk Milk, filtros instantáneos, galerías multi-ángulo y calculadora financiera RD$/US$.',
-    image: '/assets/projects/apex-motors.png',
-    tech: ['HTML5', 'CSS3', 'ES Modules', 'WebGL1 GLSL'],
-    liveUrl: 'https://apexmotors-01.vercel.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb/apex-motors',
-  },
-  {
     title: 'Vekthor AI',
     category: 'Asistente IA Multi-LLM + RAG',
     description:
@@ -58,48 +48,8 @@ const PROJECTS: Project[] = [
     description:
       'Juego de combate y plataformas 2D con física a 60Hz, 13 armas, bots con IA táctica y controles adaptados para PC y teléfono.',
     image: '/assets/projects/supern.png',
-    tech: ['TypeScript', 'React', 'Canvas', 'Game Engine'],
+    tech: ['TypeScript', 'React', 'Canvas 60Hz', 'Game Engine'],
     liveUrl: 'https://supern01.vercel.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb',
-  },
-  {
-    title: 'CokeLab',
-    category: 'Landing Comercial Interactiva',
-    description:
-      'Landing promocional dinámica con animaciones fluidas y diseño de producto de alto impacto.',
-    image: '/assets/projects/cokelab.png',
-    tech: ['React', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://cokelab.vercel.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb',
-  },
-  {
-    title: 'Eco Motors',
-    category: 'Movilidad Eléctrica',
-    description:
-      'Sitio web enfocado en movilidad sustentable y vehículos eléctricos de nueva generación.',
-    image: '/assets/projects/eco-motors.png',
-    tech: ['HTML5', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://eco-motors.vercel.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb/eco-motors',
-  },
-  {
-    title: 'Playa Paraíso',
-    category: 'Turismo & Hospitalidad',
-    description:
-      'Plataforma web promocional para destino turístico exclusivo con diseño inmersivo.',
-    image: '/assets/projects/playa-paraiso.png',
-    tech: ['HTML5', 'CSS3', 'JavaScript'],
-    liveUrl: 'https://playa-paraiizo.netlify.app/',
-    githubUrl: 'https://github.com/nuveneqra007-rgb',
-  },
-  {
-    title: 'Electro Maxx',
-    category: 'E-Commerce Tecnología',
-    description:
-      'Tienda en línea de productos electrónicos con catálogo moderno e interfaz ágil.',
-    image: '/assets/projects/electro-maxx.png',
-    tech: ['React', 'CSS3'],
-    liveUrl: 'https://electro-maxx.netlify.app/',
     githubUrl: 'https://github.com/nuveneqra007-rgb',
   },
 ];
@@ -138,13 +88,13 @@ export default function Projects() {
             Proyectos seleccionados.
           </h2>
 
-          <p className="font-plex text-xs sm:text-[13px] text-[#94A3B8] max-w-[420px] leading-relaxed">
-            Aplicaciones Full-Stack, herramientas de seguridad y experiencias interactivas en producción.
+          <p className="font-plex text-xs sm:text-[13px] text-[#94A3B8] max-w-[440px] leading-relaxed">
+            Cuatro sistemas en producción: negocio Full-Stack, ciberseguridad, IA multi-modelo y desarrollo de videojuegos 2D.
           </p>
         </header>
 
-        {/* Grilla Editorial de 2 Columnas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7">
+        {/* Grilla Editorial 2x2 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {PROJECTS.map((project) => (
             <article
               key={project.title}
@@ -165,7 +115,7 @@ export default function Projects() {
               {/* Cuerpo de tarjeta */}
               <div className="p-5 sm:p-6 flex flex-col flex-1">
                 <div className="flex items-baseline justify-between gap-3 flex-wrap mb-2.5">
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">
+                  <h3 className="font-display text-xl sm:text-[22px] font-semibold tracking-[-0.02em] text-white">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -180,7 +130,7 @@ export default function Projects() {
                   <span className="font-plex text-[11px] text-[#2DD4BF]">{project.category}</span>
                 </div>
 
-                <p className="font-plex text-xs leading-relaxed text-[#94A3B8] line-clamp-2 mb-4">
+                <p className="font-plex text-xs leading-relaxed text-[#94A3B8] line-clamp-2 mb-5">
                   {project.description}
                 </p>
 
@@ -226,6 +176,18 @@ export default function Projects() {
               </div>
             </article>
           ))}
+        </div>
+
+        {/* Pie discreto */}
+        <div className="mt-12 text-center">
+          <a
+            href="https://github.com/nuveneqra007-rgb?tab=repositories"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block font-plex text-xs text-[#94A3B8] hover:text-[#2DD4BF] transition-colors"
+          >
+            Ver más proyectos en GitHub →
+          </a>
         </div>
       </div>
 
