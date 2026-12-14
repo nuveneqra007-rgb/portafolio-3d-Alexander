@@ -135,6 +135,77 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     contactBackWall.position.set(0, 1.75, -1.45);
     contactRoomDecor.add(contactBackWall);
 
+    // Guiño arquitectónico coherente con el Hero: zócalo oscuro + franja discreta de listones + línea vertical #2DD4BF
+    const matContactBaseboard = new THREE.MeshStandardMaterial({
+      color: 0x10151c,
+      roughness: 0.84,
+      metalness: 0.08,
+    });
+    const contactBaseboard = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.09, 0.024), matContactBaseboard);
+    contactBaseboard.position.set(0, 0.041, -1.438);
+    contactRoomDecor.add(contactBaseboard);
+
+    const contactSlatCount = 11;
+    const contactSlatGeo = new THREE.BoxGeometry(0.036, 3.1, 0.02);
+    const matContactSlat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.05,
+    });
+    const contactSlatsInst = new THREE.InstancedMesh(contactSlatGeo, matContactSlat, contactSlatCount);
+    const cSlatDummy = new THREE.Object3D();
+    const cSlatColA = new THREE.Color(0x11161d);
+    const cSlatColB = new THREE.Color(0x171d26);
+    const cSlatMix = new THREE.Color();
+    for (let i = 0; i < contactSlatCount; i++) {
+      cSlatDummy.position.set(0.38 + i * 0.068, 1.62, -1.438);
+      cSlatDummy.updateMatrix();
+      contactSlatsInst.setMatrixAt(i, cSlatDummy.matrix);
+      cSlatMix.copy(cSlatColA).lerp(cSlatColB, ((i * 29) % 10) / 10);
+      contactSlatsInst.setColorAt(i, cSlatMix);
+    }
+    contactSlatsInst.instanceMatrix.needsUpdate = true;
+    if (contactSlatsInst.instanceColor) contactSlatsInst.instanceColor.needsUpdate = true;
+    contactSlatsInst.computeBoundingSphere();
+    contactRoomDecor.add(contactSlatsInst);
+
+    const contactAccentLine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.007, 2.95, 0.007),
+      new THREE.MeshBasicMaterial({
+        color: 0x2dd4bf,
+        transparent: true,
+        opacity: 0.34,
+      })
+    );
+    contactAccentLine.position.set(0.325, 1.54, -1.436);
+    contactRoomDecor.add(contactAccentLine);
+
+    const cGlowCanvas = document.createElement('canvas');
+    cGlowCanvas.width = 64;
+    cGlowCanvas.height = 128;
+    const cgCtx = cGlowCanvas.getContext('2d')!;
+    const cgGrad = cgCtx.createLinearGradient(0, 0, 64, 0);
+    cgGrad.addColorStop(0.0, 'rgba(45, 212, 191, 0.0)');
+    cgGrad.addColorStop(0.5, 'rgba(45, 212, 191, 0.55)');
+    cgGrad.addColorStop(1.0, 'rgba(45, 212, 191, 0.0)');
+    cgCtx.fillStyle = cgGrad;
+    cgCtx.fillRect(0, 0, 64, 128);
+    const contactGlowTex = new THREE.CanvasTexture(cGlowCanvas);
+    contactGlowTex.colorSpace = THREE.SRGBColorSpace;
+
+    const contactAccentGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 2.9),
+      new THREE.MeshBasicMaterial({
+        map: contactGlowTex,
+        transparent: true,
+        opacity: 0.12,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    contactAccentGlow.position.set(0.325, 1.54, -1.432);
+    contactRoomDecor.add(contactAccentGlow);
+
     // Lámpara de pie minimalista a la izquierda trasera (encuadrada dentro del frustum sin recortarse)
     const floorLamp = new THREE.Group();
     floorLamp.position.set(-0.74, 0, -0.68);
@@ -245,6 +316,10 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
       blade.position.set(leaf.x, 0.26 + 0.24 * leaf.sy, leaf.z);
       blade.rotation.set(leaf.rx, leaf.ry, leaf.rz);
       tallPlant.add(blade);
+    });
+
+    contactRoomDecor.traverse((obj) => {
+      obj.castShadow = false;
     });
 
     const syncSize = () => {
@@ -545,7 +620,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
 
       const geometries = new Set<THREE.BufferGeometry>();
       const materials = new Set<THREE.Material>();
-      const textures = new Set<THREE.Texture>();
+      const textures = new Set<THREE.Texture>([contactGlowTex]);
 
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
