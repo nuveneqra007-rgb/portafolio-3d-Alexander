@@ -653,6 +653,12 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     <div
       ref={stageRef}
       className="relative w-full h-[380px] sm:h-[440px] lg:h-[clamp(440px,76vh,680px)] flex items-end justify-center select-none"
+      style={{
+        WebkitMaskImage:
+          'radial-gradient(ellipse 84% 88% at 50% 52%, #000 66%, transparent 100%)',
+        maskImage:
+          'radial-gradient(ellipse 84% 88% at 50% 52%, #000 66%, transparent 100%)',
+      }}
     >
       <style>{`
         @keyframes contactSleepZ {

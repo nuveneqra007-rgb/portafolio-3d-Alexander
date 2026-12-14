@@ -1388,9 +1388,11 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       networkSwitchGroup.add(led);
     });
 
-    // Garantizar cero castShadow en toda la decoración nueva y aplicar visibilidad móvil inicial
+    // Garantizar cero castShadow y congelar matrices estáticas en toda la decoración (ahorra CPU por frame)
+    roomDecor.updateMatrixWorld(true);
     roomDecor.traverse((obj) => {
       obj.castShadow = false;
+      obj.matrixAutoUpdate = false;
     });
     syncMobileVisibility(window.innerWidth);
 
