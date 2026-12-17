@@ -20,10 +20,11 @@ export default function ProjectDetailView({
   const videoRef = useRef<HTMLVideoElement>(null);
   const nextProject = getNextProject(project.slug);
 
-  // Reset detail scroll to top and trigger silent autoplay when switching projects
+  // Reset detail scroll to top, focus for keyboard scroll, and trigger silent autoplay
   useEffect(() => {
     if (containerRef.current) {
       containerRef.current.scrollTop = 0;
+      containerRef.current.focus({ preventScroll: true });
     }
 
     const videoEl = videoRef.current;
@@ -41,8 +42,12 @@ export default function ProjectDetailView({
   return (
     <div
       ref={containerRef}
+      tabIndex={-1}
       data-testid="project-detail-view"
-      className="fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden overscroll-contain bg-[#050505] text-white"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+      className="fixed inset-0 z-[120] overflow-y-auto overflow-x-hidden overscroll-contain bg-[#050505] text-white outline-none"
     >
       {/* Topbar sticky */}
       <header className="sticky top-0 z-20 bg-[#050505]/85 backdrop-blur-md border-b border-white/10">
