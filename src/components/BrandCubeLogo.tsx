@@ -59,13 +59,11 @@ export default function BrandCubeLogo({
             }`}
             style={{
               border: isSmall
-                ? '1.25px solid rgba(45, 212, 191, 0.65)'
+                ? '1.25px solid rgba(45, 212, 191, 0.6)'
                 : '1.5px solid rgba(45, 212, 191, 0.55)',
-              background: isSmall
-                ? 'rgba(5, 10, 12, 0.72)'
-                : 'rgba(45, 212, 191, 0.06)',
+              background: 'rgba(45, 212, 191, 0.06)',
               boxShadow: isSmall
-                ? '0 0 14px rgba(45, 212, 191, 0.18) inset'
+                ? '0 0 14px rgba(45, 212, 191, 0.16) inset'
                 : '0 0 22px rgba(45, 212, 191, 0.14) inset',
               transform: tr,
             }}
