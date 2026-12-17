@@ -21,6 +21,7 @@ const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const DEFAULT_DOCUMENT_TITLE = 'Alexander | Full-Stack Developer Portfolio 2026';
 
@@ -42,12 +43,15 @@ function App() {
 
   const activeProject = getProjectBySlug(activeProjectSlug);
 
-  // Initialize Lenis smooth scroll
+  // Initialize Lenis smooth scroll (crisp natural wheel glide on desktop; native 60/120Hz touch inertia on mobile)
   useEffect(() => {
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
     const lenis = new Lenis({
-      duration: 1.5,
+      duration: 1.05,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
+      smoothWheel: !isCoarsePointer,
+      wheelMultiplier: 0.95,
+      syncTouch: false,
       prevent: (node) => Boolean(node.closest?.('[data-lenis-prevent]')),
     });
 
@@ -61,6 +65,7 @@ function App() {
     lenis.on('scroll', ScrollTrigger.update);
 
     const tickerUpdate = (time: number) => {
+      if (document.hidden || activeProjectSlugRef.current !== null) return;
       lenis.raf(time * 1000);
     };
 
