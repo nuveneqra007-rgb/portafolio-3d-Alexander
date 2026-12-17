@@ -46,7 +46,6 @@ export const PROJECTS: ProjectItem[] = [
     preview: '/assets/projects/secscanner/preview.webp',
     video: '/assets/projects/secscanner/demo.mp4',
     screenshots: [
-      { src: '/assets/projects/secscanner/shot-1.webp', alt: 'SecScanner — Escáner de Archivo / APK' },
       { src: '/assets/projects/secscanner/shot-2.webp', alt: 'SecScanner — Escáner de URL, IP y Hash' },
       { src: '/assets/projects/secscanner/shot-3.webp', alt: 'SecScanner — Reporte Bento Forense Grado A' },
       { src: '/assets/projects/secscanner/shot-4.webp', alt: 'SecScanner — Evidencias técnicas y VirusTotal' },
