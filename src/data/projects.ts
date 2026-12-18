@@ -82,7 +82,7 @@ export const PROJECTS: ProjectItem[] = [
       'Soporta teclado en PC y controles táctiles adaptados en teléfono, manteniendo colisiones precisas y jugabilidad fluida en cualquier dispositivo.',
     ],
     tech: ['TypeScript', 'React', 'Canvas 60Hz', 'Rigby2D', 'IA Táctica'],
-    liveUrl: 'https://supern01.vercel.app/',
+    liveUrl: 'https://supern.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/superN-0.1',
     preview: '/assets/projects/supern/preview.webp',
     video: '/assets/projects/supern/demo.mp4',
