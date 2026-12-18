@@ -21,7 +21,7 @@ export const PROJECTS: ProjectItem[] = [
       'Respaldado por una API REST de 30 endpoints sobre 21 tablas en PostgreSQL/Supabase endurecida con Row Level Security (RLS), JWT y headers CSP/HSTS.',
     ],
     tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase RLS'],
-    liveUrl: 'https://tufarmacia-01.vercel.app/',
+    liveUrl: 'https://tufarmacia.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/tufarmacia',
     preview: '/assets/projects/tufarmacia/preview-v2.webp',
     video: '/assets/projects/tufarmacia/demo-v2.mp4',
