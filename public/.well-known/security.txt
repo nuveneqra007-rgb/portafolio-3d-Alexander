@@ -1,0 +1,5 @@
+Contact: mailto:miguelalexanderlopezmendosa23@gmail.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: es, en
+Canonical: https://alexanderlopez.devs.surf/.well-known/security.txt
+Policy: https://github.com/nuveneqra007-rgb
