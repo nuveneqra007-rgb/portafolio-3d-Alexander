@@ -26,10 +26,12 @@ export const PROJECTS: ProjectItem[] = [
     preview: '/assets/projects/tufarmacia/preview.webp',
     video: '/assets/projects/tufarmacia/demo.mp4',
     screenshots: [
-      { src: '/assets/projects/tufarmacia/shot-1.webp', alt: 'TuFarmacia — Tienda E-Commerce B2C' },
-      { src: '/assets/projects/tufarmacia/shot-2.webp', alt: 'TuFarmacia — Carrito y proceso de compra' },
-      { src: '/assets/projects/tufarmacia/shot-3.webp', alt: 'TuFarmacia — Consola ERP/POS y prioridad FEFO' },
-      { src: '/assets/projects/tufarmacia/shot-4.webp', alt: 'TuFarmacia — Gestión de pedidos y entrega' },
+      { src: '/assets/projects/tufarmacia/shot-1.webp', alt: 'TuFarmacia — Catálogo clínico de medicamentos y filtros DCI' },
+      { src: '/assets/projects/tufarmacia/shot-2.webp', alt: 'TuFarmacia — Carrito y checkout con desglose ITBIS/NCF' },
+      { src: '/assets/projects/tufarmacia/shot-3.webp', alt: 'TuFarmacia — Atención farmacéutica y Regente Rx' },
+      { src: '/assets/projects/tufarmacia/shot-4.webp', alt: 'TuFarmacia — Consola ERP: Mostrador POS y prioridad FEFO' },
+      { src: '/assets/projects/tufarmacia/shot-5.webp', alt: 'TuFarmacia — Consola ERP: Gestión de pedidos y entregas' },
+      { src: '/assets/projects/tufarmacia/shot-6.webp', alt: 'TuFarmacia — Consola ERP: Catálogo, lotes y control de inventario' },
     ],
   },
   {
