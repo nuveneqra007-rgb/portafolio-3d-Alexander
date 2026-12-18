@@ -63,7 +63,7 @@ export const PROJECTS: ProjectItem[] = [
       'Diseñado con interfaz Vórtice Vekthor, historial lateral de sesiones, chat editorial flotante con streaming en tiempo real y endurecimiento defensivo contra SSRF.',
     ],
     tech: ['TypeScript', 'Node.js', 'Multi-LLM Router', 'Turso RAG', 'Streaming AI'],
-    liveUrl: 'https://vekthorai.vercel.app/',
+    liveUrl: 'https://vekthor.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/Vekthor.ai',
     preview: '/assets/projects/vekthor-ai/preview.webp',
     video: '/assets/projects/vekthor-ai/demo.mp4',
