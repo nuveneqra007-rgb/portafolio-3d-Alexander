@@ -23,10 +23,10 @@ export const PROJECTS: ProjectItem[] = [
     tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase RLS'],
     liveUrl: 'https://tufarmacia.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/tufarmacia',
-    preview: '/assets/projects/tufarmacia/preview-v3.webp',
+    preview: '/assets/projects/tufarmacia/preview-v4.webp',
     video: '/assets/projects/tufarmacia/demo-v3.mp4',
     screenshots: [
-      { src: '/assets/projects/tufarmacia/preview-v3.webp', alt: 'TuFarmacia — Portada clínica editorial y búsqueda por principio activo (DCI)' },
+      { src: '/assets/projects/tufarmacia/preview-v4.webp', alt: 'TuFarmacia — Portada clínica editorial y búsqueda por principio activo (DCI)' },
       { src: '/assets/projects/tufarmacia/shot-1-v3.webp', alt: 'TuFarmacia — Catálogo clínico de medicamentos y filtros DCI' },
       { src: '/assets/projects/tufarmacia/shot-2-v3.webp', alt: 'TuFarmacia — Carrito y checkout con desglose ITBIS/NCF' },
       { src: '/assets/projects/tufarmacia/shot-3-v3.webp', alt: 'TuFarmacia — Atención farmacéutica y Regente Rx' },
