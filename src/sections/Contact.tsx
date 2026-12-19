@@ -53,6 +53,7 @@ export default function Contact({ lenisRef }: ContactProps) {
       id="contact"
       ref={sectionRef}
       className="relative w-full min-h-screen flex items-center overflow-hidden bg-[#050505] pt-32 pb-20 sm:pt-36 sm:pb-24 lg:py-28"
+      style={{ contain: 'layout style paint' }}
     >
       <span className="absolute top-20 sm:top-24 left-5 sm:left-8 lg:left-12 z-20 font-plex text-xs uppercase tracking-[0.2em] text-white/55">
         Contactos

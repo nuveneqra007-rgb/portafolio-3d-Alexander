@@ -328,7 +328,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
       const height = Math.max(1, Math.round(rect.height));
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.setSize(width, height, false);
     };
     syncSize();
@@ -447,18 +447,37 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
         }
 
         mixer.addEventListener('finished', onMixerFinished);
-        glbLoaded = true;
-        setCharState('sleeping');
+        // Evaluar primer frame de postura para precalentar matrices de skinning antes de compilar shaders
+        mixer.update(0);
 
-        if (wakePendingAfterLoad) {
-          wakePendingAfterLoad = false;
-          scheduleTimeout(320, () => {
-            startWakeChoreography();
-          });
-        }
+        const finishWarmup = () => {
+          if (disposed) return;
+          // 1 frame silencioso de precalentamiento para subir texturas a VRAM antes de entrar al viewport
+          renderer.render(scene, camera);
+          glbLoaded = true;
+          setCharState('sleeping');
 
-        if (inViewport && tabVisible) {
-          startLoop();
+          if (wakePendingAfterLoad) {
+            wakePendingAfterLoad = false;
+            scheduleTimeout(320, () => {
+              startWakeChoreography();
+            });
+          }
+
+          if (inViewport && tabVisible) {
+            startLoop();
+          }
+        };
+
+        // Compilación asíncrona de shaders (KHR_parallel_shader_compile) para 0 frisados al hacer scroll
+        if (typeof renderer.compileAsync === 'function') {
+          renderer
+            .compileAsync(scene, camera)
+            .then(finishWarmup)
+            .catch(finishWarmup);
+        } else {
+          renderer.compile(scene, camera);
+          finishWarmup();
         }
       });
     };
@@ -553,7 +572,27 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    // 1) Lazy load GLB solo cuando #contact esté a <= 350px del viewport
+    // 1) Precarga en tiempo ocioso (requestIdleCallback) + margen amplio (1400px)
+    //    Evita descargar/parsear/compilar el GLB justo en la transición Proyectos -> Contacto
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idlePreloadId = 0;
+    let idleFallbackTimer = 0;
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      idlePreloadId = idleWin.requestIdleCallback(
+        () => {
+          if (!disposed) loadCharacterModel();
+        },
+        { timeout: 2200 }
+      );
+    } else {
+      idleFallbackTimer = window.setTimeout(() => {
+        if (!disposed) loadCharacterModel();
+      }, 1600);
+    }
+
     const lazyLoadObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -561,7 +600,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
           lazyLoadObserver.disconnect();
         }
       },
-      { rootMargin: '350px 0px 350px 0px', threshold: 0 }
+      { rootMargin: '1400px 0px 1400px 0px', threshold: 0 }
     );
     lazyLoadObserver.observe(sectionEl);
 
@@ -601,6 +640,12 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
       disposed = true;
       stopLoop();
 
+      if (idlePreloadId && typeof idleWin.cancelIdleCallback === 'function') {
+        idleWin.cancelIdleCallback(idlePreloadId);
+      }
+      if (idleFallbackTimer) {
+        window.clearTimeout(idleFallbackTimer);
+      }
       activeTimeouts.forEach((id) => window.clearTimeout(id));
       activeTimeouts.clear();
 
@@ -652,13 +697,7 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
   return (
     <div
       ref={stageRef}
-      className="relative w-full h-[380px] sm:h-[440px] lg:h-[clamp(440px,76vh,680px)] flex items-end justify-center select-none"
-      style={{
-        WebkitMaskImage:
-          'radial-gradient(ellipse 84% 88% at 50% 52%, #000 66%, transparent 100%)',
-        maskImage:
-          'radial-gradient(ellipse 84% 88% at 50% 52%, #000 66%, transparent 100%)',
-      }}
+      className="relative w-full h-[380px] sm:h-[440px] lg:h-[clamp(440px,76vh,680px)] flex items-end justify-center select-none overflow-hidden"
     >
       <style>{`
         @keyframes contactSleepZ {
@@ -696,31 +735,32 @@ export default function ContactCharacterCanvas({ sectionRef }: ContactCharacterC
 
       {/* Aro 3D ahora renderizado en Three.js exactamente debajo de los pies */}
 
-      {/* z z Z flotando sobre la cabeza mientras está en contact-sleep */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[12%] sm:top-[11%] left-[55%] z-20 transition-opacity duration-500 ease-out"
-        style={{ opacity: isSleeping ? 1 : 0 }}
-      >
-        <span
-          className="contact-sleep-z font-plex absolute left-0 top-6 text-xs font-medium text-[#2DD4BF]"
-          style={{ animationDelay: '0s' }}
+      {/* z z Z flotando sobre la cabeza mientras está en contact-sleep (pausado al despertar) */}
+      {isSleeping && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[12%] sm:top-[11%] left-[55%] z-20 transition-opacity duration-500 ease-out"
         >
-          z
-        </span>
-        <span
-          className="contact-sleep-z font-plex absolute left-4 top-3 text-sm font-medium text-[#2DD4BF]/90"
-          style={{ animationDelay: '0.85s' }}
-        >
-          z
-        </span>
-        <span
-          className="contact-sleep-z font-plex absolute left-9 top-0 text-lg font-semibold text-white"
-          style={{ animationDelay: '1.7s' }}
-        >
-          Z
-        </span>
-      </div>
+          <span
+            className="contact-sleep-z font-plex absolute left-0 top-6 text-xs font-medium text-[#2DD4BF]"
+            style={{ animationDelay: '0s' }}
+          >
+            z
+          </span>
+          <span
+            className="contact-sleep-z font-plex absolute left-4 top-3 text-sm font-medium text-[#2DD4BF]/90"
+            style={{ animationDelay: '0.85s' }}
+          >
+            z
+          </span>
+          <span
+            className="contact-sleep-z font-plex absolute left-9 top-0 text-lg font-semibold text-white"
+            style={{ animationDelay: '1.7s' }}
+          >
+            Z
+          </span>
+        </div>
+      )}
 
       {/* Canvas WebGL transparente del personaje de pie */}
       <canvas

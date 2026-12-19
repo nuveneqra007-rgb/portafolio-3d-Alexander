@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import Hero from './sections/Hero';
 import Navigation from './components/Navigation';
@@ -19,9 +18,6 @@ const About = lazy(() => import('./sections/About'));
 const Projects = lazy(() => import('./sections/Projects'));
 const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
-
-gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ ignoreMobileResize: true });
 
 const DEFAULT_DOCUMENT_TITLE = 'Alexander | Full-Stack Developer Portfolio 2026';
 
@@ -60,9 +56,6 @@ function App() {
     if (activeProjectSlugRef.current !== null) {
       lenis.stop();
     }
-
-    // Sync Lenis with GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
 
     const tickerUpdate = (time: number) => {
       if (document.hidden || activeProjectSlugRef.current !== null) return;

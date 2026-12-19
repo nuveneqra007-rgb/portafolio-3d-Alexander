@@ -1,19 +1,53 @@
+import { useEffect, useState } from 'react';
+
 /**
- * Grano de película estático.
- * Antes: capa fija 200% con mix-blend-overlay + animación infinita → obligaba al
- * navegador a recomponer TODA la página (incluido el WebGL) en cada frame.
- * Ahora: una sola capa estática del tamaño del viewport, sin blend ni animación.
+ * Grano de película estático pre-renderizado en un tile raster 128×128 una sola vez.
+ * Evita SVG <feTurbulence> en tiempo real y elimina recomposiciones costosas durante el scroll.
  */
+let cachedNoiseUrl: string | null = null;
+
+function getNoiseTileUrl(): string {
+  if (cachedNoiseUrl) return cachedNoiseUrl;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const v = (Math.random() * 255) | 0;
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  cachedNoiseUrl = canvas.toDataURL('image/png');
+  return cachedNoiseUrl;
+}
+
 export default function GrainOverlay() {
+  const [noiseUrl, setNoiseUrl] = useState<string>(() => cachedNoiseUrl ?? '');
+
+  useEffect(() => {
+    if (!noiseUrl) {
+      setNoiseUrl(getNoiseTileUrl());
+    }
+  }, [noiseUrl]);
+
+  if (!noiseUrl) return null;
+
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999]"
       style={{
-        opacity: 0.045,
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
-        backgroundSize: '200px 200px',
-        transform: 'translateZ(0)',
+        opacity: 0.038,
+        backgroundImage: `url("${noiseUrl}")`,
+        backgroundSize: '128px 128px',
         contain: 'strict',
       }}
     />

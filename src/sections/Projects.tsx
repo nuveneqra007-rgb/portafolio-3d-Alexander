@@ -8,7 +8,7 @@ interface ProjectsProps {
 
 export default function Projects({ onSelectProject }: ProjectsProps) {
   return (
-    <section id="projects" className="relative w-full bg-[#050505] text-white" style={{ contain: 'layout style' }}>
+    <section id="projects" className="relative w-full bg-[#050505] text-white" style={{ contain: 'layout style paint' }}>
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-14 py-24 sm:py-32">
         {/* Encabezado limpio */}
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 mb-12 sm:mb-14">
@@ -43,7 +43,7 @@ export default function Projects({ onSelectProject }: ProjectsProps) {
                   <img
                     src={project.preview}
                     alt={project.title}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
