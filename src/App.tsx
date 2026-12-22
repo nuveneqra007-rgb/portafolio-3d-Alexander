@@ -6,18 +6,18 @@ import Hero from './sections/Hero';
 import Navigation from './components/Navigation';
 import GrainOverlay from './components/GrainOverlay';
 import Preloader from './components/Preloader';
-import ProjectDetailView from './components/ProjectDetailView';
 import {
   buildProjectPath,
   getProjectBySlug,
   parseProjectSlugFromPath,
 } from './utils/projectRouting';
 
-// Lazy load below-fold sections for faster initial paint
+// Lazy load below-fold sections & detail overlay for faster initial paint
 const About = lazy(() => import('./sections/About'));
 const Projects = lazy(() => import('./sections/Projects'));
 const Contact = lazy(() => import('./sections/Contact'));
 const Footer = lazy(() => import('./sections/Footer'));
+const ProjectDetailView = lazy(() => import('./components/ProjectDetailView'));
 
 const DEFAULT_DOCUMENT_TITLE = 'Alexander | Full-Stack Developer Portfolio 2026';
 
@@ -245,12 +245,14 @@ function App() {
 
       {/* Dedicated full-page SPA view for /proyecto/:slug */}
       {activeProject && (
-        <ProjectDetailView
-          project={activeProject}
-          onBack={handleCloseProject}
-          onContact={handleContactFromProject}
-          onSelectProject={handleSelectProject}
-        />
+        <Suspense fallback={null}>
+          <ProjectDetailView
+            project={activeProject}
+            onBack={handleCloseProject}
+            onContact={handleContactFromProject}
+            onSelectProject={handleSelectProject}
+          />
+        </Suspense>
       )}
     </>
   );

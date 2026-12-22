@@ -40,12 +40,18 @@ export default function Hero({ lenisRef }: HeroProps) {
     if (!section) return;
 
     let ticking = false;
+    let sectionTop = 0;
+    let scrollSpan = 1;
+
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      sectionTop = rect.top + window.scrollY;
+      scrollSpan = Math.max(1, rect.height - window.innerHeight);
+    };
 
     const update = () => {
       ticking = false;
-      const rect = section.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      const p = span > 0 ? clamp01(-rect.top / span) : 0;
+      const p = clamp01((window.scrollY - sectionTop) / scrollSpan);
       progressRef.current = p;
 
       if (fadeRef.current) {
@@ -67,12 +73,18 @@ export default function Hero({ lenisRef }: HeroProps) {
       requestAnimationFrame(update);
     };
 
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+
+    measure();
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
@@ -146,7 +158,7 @@ export default function Hero({ lenisRef }: HeroProps) {
                 href="/MiguelLopez_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 sm:h-[45px] px-4 sm:px-[22px] rounded-full border border-white/15 bg-[#080a0c]/75 backdrop-blur-md text-white/90 font-sans text-xs sm:text-sm font-medium inline-flex items-center gap-2 no-underline transition-colors duration-150 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/10"
+                className="h-10 sm:h-[45px] px-4 sm:px-[22px] rounded-full border border-white/15 bg-[#080a0c]/90 text-white/90 font-sans text-xs sm:text-sm font-medium inline-flex items-center gap-2 no-underline transition-colors duration-150 hover:border-[#2DD4BF]/50 hover:bg-[#10201f]"
               >
                 Ver / Descargar CV
               </a>

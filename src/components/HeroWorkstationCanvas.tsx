@@ -1621,21 +1621,10 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       setHeroState('IDLE_MOUSE');
     });
 
-    // Performance: pause rendering when tab hidden OR scrolled out of Hero viewport
+    // Performance: pause rendering completely when tab hidden OR scrolled out of Hero viewport
     let tabVisible = document.visibilityState === 'visible';
     let inViewport = true;
-    const onVisibilityChange = () => {
-      tabVisible = document.visibilityState === 'visible';
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        inViewport = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.02 }
-    );
-    observer.observe(canvas);
+    let isLoopActive = false;
 
     const handLocalPos = new THREE.Vector3();
     let lastFrameMs = performance.now();
@@ -1643,9 +1632,47 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     let swTimerId = 0;
     let prevNotifAlpha = -1;
     let prevNotifDone = notifState.done;
+    let prevScrollP = progressRef.current ?? 0;
+    let lastDesignUploadMs = 0;
+    let lastCodeUploadMs = 0;
+    let pendingDesignDirty = false;
+    let pendingCodeDirty = false;
+
+    const shouldRender = () =>
+      !disposed && tabVisible && inViewport && (progressRef.current ?? 0) < 0.995;
+
+    const wakeLoop = () => {
+      if (isLoopActive || !shouldRender()) return;
+      isLoopActive = true;
+      lastFrameMs = performance.now();
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const onVisibilityChange = () => {
+      tabVisible = document.visibilityState === 'visible';
+      if (tabVisible) wakeLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const onScrollWake = () => {
+      wakeLoop();
+    };
+    window.addEventListener('scroll', onScrollWake, { passive: true });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inViewport = entries[0]?.isIntersecting ?? true;
+        if (inViewport) wakeLoop();
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
 
     const scheduleNextFrame = () => {
-      if (disposed) return;
+      if (!shouldRender()) {
+        isLoopActive = false;
+        return;
+      }
       if (!isSoftwareGl) {
         rafId = requestAnimationFrame(animate);
         return;
@@ -1654,8 +1681,9 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       const sync = typeof gl.fenceSync === 'function' ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (!shouldRender()) {
           if (sync) gl.deleteSync(sync);
+          isLoopActive = false;
           return;
         }
         const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
@@ -1670,19 +1698,14 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
     };
 
     const animate = (t: number) => {
-      if (disposed) return;
-
-      const scrollP = progressRef.current ?? 0;
-      // Escena tapada por completo al final del zoom: no gastar GPU.
-      if (!tabVisible || !inViewport || scrollP >= 0.995) {
-        lastFrameMs = t;
-        if (isSoftwareGl) {
-          swTimerId = window.setTimeout(() => animate(performance.now()), 120);
-        } else {
-          rafId = requestAnimationFrame(animate);
-        }
+      if (!shouldRender()) {
+        isLoopActive = false;
         return;
       }
+
+      const scrollP = progressRef.current ?? 0;
+      const isScrolling = Math.abs(scrollP - prevScrollP) > 0.0012;
+      prevScrollP = scrollP;
 
       const rawDt = Math.max(0, (t - lastFrameMs) * 0.001);
       lastFrameMs = t;
@@ -1714,8 +1737,8 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       }
 
       // Golden Rule: zero phantom motion on monitors
-      let designDirty = false;
-      let codeDirty = false;
+      let designDirty = pendingDesignDirty;
+      let codeDirty = pendingCodeDirty;
 
       if (
         heroState === 'INTRO_SWIVEL_OUT' ||
@@ -1732,7 +1755,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
         let mouseMovedThisFrame = false;
 
         if (rightHandBone) {
-          world.updateMatrixWorld(true);
+          rightHandBone.updateWorldMatrix(true, false);
           rightHandBone.getWorldPosition(handLocalPos);
           world.worldToLocal(handLocalPos);
 
@@ -1820,17 +1843,33 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       }
 
       tealLight.intensity = 5.4 + Math.sin(t * 0.0022) * 0.4;
-      if (designDirty) drawDesignMonitor();
-      if (codeDirty) drawCodeMonitor();
+
+      // Throttle CanvasTexture GPU uploads (~16 FPS) & pause uploads during active scroll zoom
+      if (designDirty && !isScrolling && t - lastDesignUploadMs >= 60) {
+        drawDesignMonitor();
+        lastDesignUploadMs = t;
+        pendingDesignDirty = false;
+      } else {
+        pendingDesignDirty = designDirty;
+      }
+
+      if (codeDirty && !isScrolling && t - lastCodeUploadMs >= 60) {
+        drawCodeMonitor();
+        lastCodeUploadMs = t;
+        pendingCodeDirty = false;
+      } else {
+        pendingCodeDirty = codeDirty;
+      }
 
       renderer.render(scene, camera);
       scheduleNextFrame();
     };
 
-    rafId = requestAnimationFrame(animate);
+    wakeLoop();
 
     return () => {
       disposed = true;
+      isLoopActive = false;
       cancelAnimationFrame(rafId);
       window.clearTimeout(swTimerId);
 
@@ -1847,6 +1886,7 @@ export default function HeroWorkstationCanvas({ progressRef }: HeroWorkstationCa
       }
 
       window.removeEventListener('resize', updateCamera);
+      window.removeEventListener('scroll', onScrollWake);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       observer.disconnect();
 
