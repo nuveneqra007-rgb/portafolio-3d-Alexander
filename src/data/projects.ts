@@ -85,13 +85,13 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://supern.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/superN-0.1',
     preview: '/assets/projects/supern/preview-v2.webp',
-    video: '/assets/projects/supern/demo-v2.mp4',
+    video: '/assets/projects/supern/demo-v3.mp4',
     screenshots: [
       { src: '/assets/projects/supern/preview-v2.webp', alt: 'SuperN — Portada ultraligera Pixel-Art Warehouse 09' },
       { src: '/assets/projects/supern/shot-1-v3.webp', alt: 'SuperN — Selección de protagonistas y bots con retratos Arcade HD' },
-      { src: '/assets/projects/supern/shot-2-v2.webp', alt: 'SuperN — Selector de 8 arenas Pixel-Art HD y rondas' },
+      { src: '/assets/projects/supern/shot-2-v3.webp', alt: 'SuperN — Selector de 8 arenas Pixel-Art HD y rondas' },
       { src: '/assets/projects/supern/shot-3-v3.webp', alt: 'SuperN — Combate en Metro Neón HD con malla deformable y 2-Bone IK' },
-      { src: '/assets/projects/supern/shot-4-v3.webp', alt: 'SuperN — Modo Horda en Laboratorio Tóxico HD con 18 luchadores articulados' },
+      { src: '/assets/projects/supern/shot-4-v3.webp', alt: 'SuperN — Modo Horda en Azotea Hotel HD con 18 luchadores articulados' },
     ],
   },
 ];
