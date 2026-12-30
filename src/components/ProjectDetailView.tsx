@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronLeft, Github, Play } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
 import { buildProjectPath, getNextProject } from '../utils/projectRouting';
@@ -19,8 +19,6 @@ export default function ProjectDetailView({
 }: ProjectDetailViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [playingSlug, setPlayingSlug] = useState<string | null>(null);
-  const isPlayingYouTube = playingSlug === project.slug;
   const nextProject = getNextProject(project.slug);
   const videoSource = parseVideoSource(project.video);
 
@@ -145,46 +143,18 @@ export default function ProjectDetailView({
           className="w-full max-w-[1260px] mx-auto bg-[#0B1116] border-t border-x border-[#2DD4BF]/15 rounded-t-[28px] sm:rounded-t-[36px] px-4 sm:px-8 py-10 sm:py-14"
         >
           <div className="max-w-[960px] mx-auto flex flex-col gap-7 sm:gap-9">
-            {/* Video Demo Principal (soporta YouTube con facade de 0 KB o MP4/CDN directo) */}
+            {/* Video Demo Principal (YouTube con autoplay silencioso en bucle o MP4/CDN directo) */}
             <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#070B0E] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
               {videoSource.kind === 'youtube' ? (
-                isPlayingYouTube ? (
-                  <iframe
-                    key={videoSource.embedUrl}
-                    src={videoSource.embedUrl}
-                    title={`Demo en YouTube — ${project.title}`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    className="w-full h-full border-0 block"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPlayingSlug(project.slug)}
-                    aria-label={`Reproducir demo en YouTube de ${project.title}`}
-                    className="group relative w-full h-full block text-left cursor-pointer"
-                  >
-                    <img
-                      src={project.preview}
-                      alt={`Vista previa del video demo de ${project.title}`}
-                      decoding="async"
-                      className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 flex items-center justify-center"
-                    >
-                      <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#2DD4BF] text-[#050505] flex items-center justify-center shadow-[0_14px_40px_rgba(45,212,191,0.35)] transition-transform duration-200 group-hover:scale-110">
-                        <Play size={28} fill="currentColor" className="translate-x-0.5" />
-                      </span>
-                    </span>
-                  </button>
-                )
+                <iframe
+                  key={videoSource.embedUrl}
+                  src={videoSource.embedUrl}
+                  title={`Demo en YouTube — ${project.title}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  className="w-full h-full border-0 block"
+                />
               ) : (
                 <video
                   key={videoSource.src}

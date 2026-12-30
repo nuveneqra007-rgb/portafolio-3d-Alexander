@@ -56,7 +56,7 @@ export function parseVideoSource(videoUrl: string): ParsedVideoSource {
     return {
       kind: 'youtube',
       videoId,
-      embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&rel=0&modestbranding=1&playsinline=1`,
       watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
     };
   }
