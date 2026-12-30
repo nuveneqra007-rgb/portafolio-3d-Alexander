@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronLeft, Github } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, Github, Play } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
 import { buildProjectPath, getNextProject } from '../utils/projectRouting';
+import { parseVideoSource } from '../utils/videoUrl';
 
 interface ProjectDetailViewProps {
   project: ProjectItem;
@@ -18,9 +19,12 @@ export default function ProjectDetailView({
 }: ProjectDetailViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [playingSlug, setPlayingSlug] = useState<string | null>(null);
+  const isPlayingYouTube = playingSlug === project.slug;
   const nextProject = getNextProject(project.slug);
+  const videoSource = parseVideoSource(project.video);
 
-  // Reset detail scroll to top, focus for keyboard scroll, and trigger silent autoplay
+  // Reset detail scroll to top, focus for keyboard scroll, and trigger silent autoplay for local MP4
   useEffect(() => {
     if (containerRef.current) {
       containerRef.current.scrollTop = 0;
@@ -112,6 +116,18 @@ export default function ProjectDetailView({
               <Github size={15} aria-hidden="true" />
               <span>GitHub</span>
             </a>
+
+            {videoSource.kind === 'youtube' && (
+              <a
+                href={videoSource.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 text-white hover:border-[#2DD4BF] hover:text-[#2DD4BF] text-xs font-semibold uppercase tracking-wider px-5 py-3 transition-colors whitespace-nowrap"
+              >
+                <Play size={14} aria-hidden="true" />
+                <span>YouTube</span>
+              </a>
+            )}
           </div>
         </div>
 
@@ -129,34 +145,74 @@ export default function ProjectDetailView({
           className="w-full max-w-[1260px] mx-auto bg-[#0B1116] border-t border-x border-[#2DD4BF]/15 rounded-t-[28px] sm:rounded-t-[36px] px-4 sm:px-8 py-10 sm:py-14"
         >
           <div className="max-w-[960px] mx-auto flex flex-col gap-7 sm:gap-9">
-            {/* Video Demo Principal (100% limpio sin etiquetas encima) */}
+            {/* Video Demo Principal (soporta YouTube con facade de 0 KB o MP4/CDN directo) */}
             <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#070B0E] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-              <video
-                key={project.video}
-                ref={videoRef}
-                src={project.video}
-                poster={project.preview}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="w-full h-full object-cover block"
-              />
+              {videoSource.kind === 'youtube' ? (
+                isPlayingYouTube ? (
+                  <iframe
+                    key={videoSource.embedUrl}
+                    src={videoSource.embedUrl}
+                    title={`Demo en YouTube — ${project.title}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="w-full h-full border-0 block"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlayingSlug(project.slug)}
+                    aria-label={`Reproducir demo en YouTube de ${project.title}`}
+                    className="group relative w-full h-full block text-left cursor-pointer"
+                  >
+                    <img
+                      src={project.preview}
+                      alt={`Vista previa del video demo de ${project.title}`}
+                      decoding="async"
+                      className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#2DD4BF] text-[#050505] flex items-center justify-center shadow-[0_14px_40px_rgba(45,212,191,0.35)] transition-transform duration-200 group-hover:scale-110">
+                        <Play size={28} fill="currentColor" className="translate-x-0.5" />
+                      </span>
+                    </span>
+                  </button>
+                )
+              ) : (
+                <video
+                  key={videoSource.src}
+                  ref={videoRef}
+                  src={videoSource.src}
+                  poster={project.preview}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover block"
+                />
+              )}
             </div>
 
-            {/* Capturas .webp limpias (100% limpias sin etiquetas encima) */}
+            {/* Capturas .webp limpias (respetan proporción natural sin recortar bordes) */}
             {project.screenshots.map((shot) => (
               <div
                 key={shot.src}
-                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#070B0E] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
+                className="relative w-full rounded-2xl overflow-hidden bg-[#070B0E] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.4)]"
               >
                 <img
                   src={shot.src}
                   alt={shot.alt}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover block"
+                  className="w-full h-auto block"
                 />
               </div>
             ))}

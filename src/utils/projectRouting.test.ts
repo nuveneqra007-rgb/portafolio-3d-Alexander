@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PROJECTS } from '../data/projects';
+import { parseVideoSource } from './videoUrl';
 import {
   buildProjectPath,
   getNextProject,
@@ -58,6 +59,15 @@ test('every project asset referenced in PROJECTS exists in public/', () => {
     ];
 
     for (const assetPath of assetPaths) {
+      if (/^https?:\/\//i.test(assetPath)) {
+        const parsed = parseVideoSource(assetPath);
+        assert.ok(
+          parsed.kind === 'youtube' ? parsed.videoId.length === 11 : parsed.src.startsWith('http'),
+          `Invalid external video URL for ${project.slug}: ${assetPath}`,
+        );
+        continue;
+      }
+
       const fullPath = path.join(publicDir, assetPath.replace(/^\//, ''));
       assert.equal(
         fs.existsSync(fullPath),

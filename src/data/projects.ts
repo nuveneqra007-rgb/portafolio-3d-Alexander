@@ -7,6 +7,7 @@ export interface ProjectItem {
   liveUrl: string;
   githubUrl: string;
   preview: string;
+  /** URL pública de YouTube (watch, youtu.be, shorts o embed) o archivo MP4/CDN directo */
   video: string;
   screenshots: { src: string; alt: string }[];
 }
@@ -24,15 +25,12 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://tufarmacia.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/tufarmacia',
     preview: '/assets/projects/tufarmacia/preview-v4.webp',
-    video: '/assets/projects/tufarmacia/demo-v3.mp4',
+    video: 'https://youtu.be/5BetEfqZVCE',
     screenshots: [
-      { src: '/assets/projects/tufarmacia/preview-v4.webp', alt: 'TuFarmacia — Portada clínica editorial y búsqueda por principio activo (DCI)' },
-      { src: '/assets/projects/tufarmacia/shot-1-v3.webp', alt: 'TuFarmacia — Catálogo clínico de medicamentos y filtros DCI' },
-      { src: '/assets/projects/tufarmacia/shot-2-v3.webp', alt: 'TuFarmacia — Carrito y checkout con desglose ITBIS/NCF' },
-      { src: '/assets/projects/tufarmacia/shot-3-v3.webp', alt: 'TuFarmacia — Atención farmacéutica y Regente Rx' },
-      { src: '/assets/projects/tufarmacia/shot-4-v3.webp', alt: 'TuFarmacia — Consola ERP: Mostrador POS y prioridad FEFO' },
-      { src: '/assets/projects/tufarmacia/shot-5-v3.webp', alt: 'TuFarmacia — Consola ERP: Gestión de pedidos y entregas' },
-      { src: '/assets/projects/tufarmacia/shot-6-v3.webp', alt: 'TuFarmacia — Consola ERP: Catálogo, lotes y control de inventario' },
+      { src: '/assets/projects/tufarmacia/shot-1-v4.webp', alt: 'TuFarmacia — Catálogo clínico de medicamentos, filtros DCI y recetas Rx' },
+      { src: '/assets/projects/tufarmacia/shot-2-v4.webp', alt: 'TuFarmacia — Atención con Regente Farmacéutico y respaldo clínico' },
+      { src: '/assets/projects/tufarmacia/shot-3-v4.webp', alt: 'TuFarmacia — Preguntas frecuentes, cobertura de despacho e ITBIS 18%' },
+      { src: '/assets/projects/tufarmacia/shot-4-v4.webp', alt: 'TuFarmacia — Consola ERP/POS: Dispensación, Prioridad FEFO y Mostrador' },
     ],
   },
   {
