@@ -45,11 +45,11 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://secscanner.dpdns.org/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/secscanner0.1',
     preview: '/assets/projects/secscanner/preview.webp',
-    video: '/assets/projects/secscanner/demo.mp4',
+    video: 'https://youtu.be/bCM-FOZbHz8',
     screenshots: [
-      { src: '/assets/projects/secscanner/shot-2.webp', alt: 'SecScanner — Escáner de URL, IP y Hash' },
-      { src: '/assets/projects/secscanner/shot-3.webp', alt: 'SecScanner — Reporte Bento Forense Grado A' },
-      { src: '/assets/projects/secscanner/shot-4.webp', alt: 'SecScanner — Evidencias técnicas y VirusTotal' },
+      { src: '/assets/projects/secscanner/shot-1-v2.webp', alt: 'SecScanner — Escáner multi-indicador (Archivo/APK, URL, IP y Hash) sobre fondo WebGL1 Halftone' },
+      { src: '/assets/projects/secscanner/shot-2-v2.webp', alt: 'SecScanner — Reporte Bento Forense de archivo en vivo (0.61s, Grado B, exportación JSON/PDF/IOC)' },
+      { src: '/assets/projects/secscanner/shot-3-v2.webp', alt: 'SecScanner — Análisis de entropía de Shannon (7.942 bits/byte), SHA-256, mitigación e historial' },
     ],
   },
   {
