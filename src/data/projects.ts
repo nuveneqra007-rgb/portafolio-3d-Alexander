@@ -64,11 +64,10 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://vekthor.devs.surf/',
     githubUrl: 'https://github.com/nuveneqra007-rgb/Vekthor.ai',
     preview: '/assets/projects/vekthor-ai/preview.webp',
-    video: '/assets/projects/vekthor-ai/demo.mp4',
+    video: 'https://youtu.be/5Xw7xsxEjks',
     screenshots: [
-      { src: '/assets/projects/vekthor-ai/shot-1.webp', alt: 'Vekthor AI — Vórtice e historial de sesiones' },
-      { src: '/assets/projects/vekthor-ai/shot-2.webp', alt: 'Vekthor AI — Historial lateral y chat activo' },
-      { src: '/assets/projects/vekthor-ai/shot-3.webp', alt: 'Vekthor AI — Respuesta contrastada y failover a Groq' },
+      { src: '/assets/projects/vekthor-ai/shot-1-v2.webp', alt: 'Vekthor AI — Interfaz Vórtice, selector Multi-LLM y barra lateral de sesiones' },
+      { src: '/assets/projects/vekthor-ai/shot-2-v2.webp', alt: 'Vekthor AI — Chat multi-turno con memoria entrenada e historial persistente' },
     ],
   },
   {
