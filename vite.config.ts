@@ -20,11 +20,18 @@ export default defineConfig({
     // Optimize chunk splitting
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          three: ['three'],
-          gsap: ['gsap'],
-          lenis: ['lenis'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('/three/')) return 'three';
+          if (id.includes('/gsap/')) return 'gsap';
+          if (id.includes('/lenis/')) return 'lenis';
+          if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
+            return 'vendor';
+          }
+          if (id.includes('/lucide-react/') || id.includes('/react-icons/')) {
+            return 'icons';
+          }
+          return undefined;
         },
       },
     },

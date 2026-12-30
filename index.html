@@ -43,9 +43,16 @@
     <meta name="theme-color" content="#050505" />
     <meta name="color-scheme" content="dark" />
 
-    <!-- Preconnect to Google Fonts for faster loading -->
+    <!-- Preconnect & non-blocking stylesheet for Google Fonts (removed render-blocking @import from CSS) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+
+    <!-- Preload Hero 3D model in parallel with JS boot -->
+    <link rel="preload" href="/models/alexander_station.glb" as="fetch" crossorigin="anonymous" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />

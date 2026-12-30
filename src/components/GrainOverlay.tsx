@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 /**
  * Grano de película estático pre-renderizado en un tile raster 128×128 una sola vez.
@@ -30,13 +30,9 @@ function getNoiseTileUrl(): string {
 }
 
 export default function GrainOverlay() {
-  const [noiseUrl, setNoiseUrl] = useState<string>(() => cachedNoiseUrl ?? '');
-
-  useEffect(() => {
-    if (!noiseUrl) {
-      setNoiseUrl(getNoiseTileUrl());
-    }
-  }, [noiseUrl]);
+  const [noiseUrl] = useState<string>(() =>
+    typeof document !== 'undefined' ? getNoiseTileUrl() : '',
+  );
 
   if (!noiseUrl) return null;
 

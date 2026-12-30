@@ -17,8 +17,8 @@ export default function Preloader() {
       if (finished) return;
       finished = true;
       setProgress(100);
-      window.setTimeout(() => setHidden(true), 220);
-      window.setTimeout(() => setUnmounted(true), 800);
+      window.setTimeout(() => setHidden(true), 120);
+      window.setTimeout(() => setUnmounted(true), 560);
     };
 
     const onProgress = (e: Event) => {
@@ -33,9 +33,9 @@ export default function Preloader() {
     window.addEventListener('hero3d-ready', onReady);
 
     const tick = window.setInterval(() => {
-      setProgress((prev) => (prev < 88 ? prev + 6 : prev));
-    }, 80);
-    const safety = window.setTimeout(finish, 3500);
+      setProgress((prev) => (prev < 90 ? prev + 8 : prev));
+    }, 60);
+    const safety = window.setTimeout(finish, 2000);
 
     return () => {
       window.removeEventListener('hero3d-progress', onProgress);

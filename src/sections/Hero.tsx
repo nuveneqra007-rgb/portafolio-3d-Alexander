@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import type Lenis from 'lenis';
-import HeroWorkstationCanvas from '../components/HeroWorkstationCanvas';
+
+const HeroWorkstationCanvas = lazy(() => import('../components/HeroWorkstationCanvas'));
 
 interface HeroProps {
   lenisRef: React.RefObject<Lenis | null>;
@@ -106,7 +107,9 @@ export default function Hero({ lenisRef }: HeroProps) {
         }}
       >
         {/* Real 3D Workstation (Blender IK .GLB + Three.js + GSAP) */}
-        <HeroWorkstationCanvas progressRef={progressRef} />
+        <Suspense fallback={null}>
+          <HeroWorkstationCanvas progressRef={progressRef} />
+        </Suspense>
 
         {/* Mobile/Tablet top legibility scrim so text never fights the 3D scene */}
         <div
